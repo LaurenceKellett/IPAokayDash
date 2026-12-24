@@ -888,17 +888,19 @@ select.field{padding-right:32px;cursor:pointer;text-overflow:ellipsis;background
 .tab-btn .ms{transition:transform .14s}
 /* The opened beer on a phone and in the side panel: the photo takes the whole width and
    fades away, and the name and figures are drawn up over the fade. */
-.side .photo,.fly{-webkit-mask-image:linear-gradient(to bottom,#000 50%,rgba(0,0,0,.45) 76%,transparent 97%);mask-image:linear-gradient(to bottom,#000 50%,rgba(0,0,0,.45) 76%,transparent 97%)}
+.side .photo,.fly{-webkit-mask-image:linear-gradient(to bottom,#000 34%,rgba(0,0,0,.36) 64%,transparent 96%);mask-image:linear-gradient(to bottom,#000 34%,rgba(0,0,0,.36) 64%,transparent 96%)}
 .side .detail{gap:0}
 .side .detail>.photo{margin:-20px -22px 0;background:none}
-.side .detail>div:last-child{position:relative;margin-top:-64px;text-shadow:0 0 10px var(--surface),0 0 3px var(--surface)}
+.side .detail>div:last-child{position:relative;margin-top:calc(-64px - min(79px,8.4vh));text-shadow:0 0 10px var(--surface),0 0 3px var(--surface)}
 .side .detail .btn,.side .detail dl{text-shadow:none}
+.side .detail .by,.side .detail .by .link,.side .detail .chart-verdict{color:var(--text)}
+@media(max-width:700px){.detail .by,.detail .by .link,.detail .chart-verdict{color:var(--text)}}
 @media(max-width:700px){
   .acc .detail,.modal .detail{gap:0}
-  .acc .detail>.photo,.modal .detail>.photo{max-width:none;width:auto;aspect-ratio:auto;height:min(118vw,66vh);background:none;-webkit-mask-image:linear-gradient(to bottom,#000 52%,rgba(0,0,0,.42) 76%,transparent 97%);mask-image:linear-gradient(to bottom,#000 52%,rgba(0,0,0,.42) 76%,transparent 97%)}
+  .acc .detail>.photo,.modal .detail>.photo{max-width:none;width:auto;aspect-ratio:auto;height:min(118vw,66vh);background:none;-webkit-mask-image:linear-gradient(to bottom,#000 36%,rgba(0,0,0,.34) 64%,transparent 96%);mask-image:linear-gradient(to bottom,#000 36%,rgba(0,0,0,.34) 64%,transparent 96%)}
   .acc .detail>.photo{margin:-14px -16px 0}
   .modal .detail>.photo{margin:-16px -16px 0}
-  .acc .detail>div:last-child,.modal .detail>div:last-child{position:relative;margin-top:-76px;text-shadow:0 0 12px var(--bg),0 0 3px var(--bg)}
+  .acc .detail>div:last-child,.modal .detail>div:last-child{position:relative;margin-top:calc(-76px - min(23.6vw,13.2vh));text-shadow:0 0 12px var(--bg),0 0 3px var(--bg)}
   .modal .detail>div:last-child{text-shadow:0 0 12px var(--surface),0 0 3px var(--surface)}
   .detail .btn,.detail dl{text-shadow:none}
   .detail h3,.detail h4{font-size:22px;letter-spacing:-.4px;white-space:normal;overflow:visible;text-overflow:clip}
