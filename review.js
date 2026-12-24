@@ -284,7 +284,7 @@ async function rSave(btn, made, idx, fmt) {
 /* ── THE STORY ── */
 let rPlaying = null;
 function rOpen(made, from = 0) {
-  rClose(); hideTip(); const el = document.createElement('div'); el.className = 'rv-play'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `${made.r.all ? 'All years' : made.r.y} in review`);
+  rClose(true); hideTip(); overHistory(); const el = document.createElement('div'); el.className = 'rv-play'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `${made.r.all ? 'All years' : made.r.y} in review`);
   el.innerHTML = `<div class="rv-stage"><canvas class="rv-canvas" width="1080" height="1920" aria-hidden="true"></canvas><div class="rv-segs" aria-hidden="true">${made.cards.map(() => '<i><b></b></i>').join('')}</div><div class="sr-only" role="status"></div><button class="rv-x" aria-label="Close">${ms('close')}</button><div class="rv-bar"><button class="rv-btn" data-rv="prev" aria-label="Previous">${ms('chevron_left')}</button><button class="rv-btn" data-rv="pause"></button><button class="rv-btn" data-rv="next" aria-label="Next">${ms('chevron_right')}</button><span class="rv-gap"></span><button class="rv-btn" data-rv="story">Save story</button><button class="rv-btn" data-rv="post">Save post</button></div></div>`;
   document.body.append(el); lock(); const cv = $('canvas', el), s = rPlaying = { el, i: 0, t: 0, last: 0, paused: rStill(), held: false, back: document.activeElement };
   const card = () => made.cards[s.i], paint = () => { if (card().done) rPaint(cv, made, s.i, rStill() ? RDONE : s.t, 'story'); else { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = card().bg; c.fillRect(0, 0, cv.width, cv.height); } };
@@ -313,8 +313,8 @@ function rOpen(made, from = 0) {
   };
   s.fit = fit; addEventListener('keydown', s.key, true); addEventListener('resize', fit); icon(); go(from); fit(); el.focus({ preventScroll: true }); s.raf = requestAnimationFrame(step); s.go = go;
 }
-function rClose() {
-  const s = rPlaying; if (!s) return; rPlaying = null; cancelAnimationFrame(s.raf); removeEventListener('keydown', s.key, true); removeEventListener('resize', s.fit); unlock(); s.el.classList.add('closing'); setTimeout(() => s.el.remove(), rStill() ? 0 : 180); s.back?.isConnected && s.back.focus({ preventScroll: true });
+function rClose(gone) {   // gone: the history step has already been dealt with
+  const s = rPlaying; if (!s) return; if (!gone && history.state?.over) history.back(); rPlaying = null; cancelAnimationFrame(s.raf); removeEventListener('keydown', s.key, true); removeEventListener('resize', s.fit); unlock(); s.el.classList.add('closing'); setTimeout(() => s.el.remove(), rStill() ? 0 : 180); s.back?.isConnected && s.back.focus({ preventScroll: true });
 }
 
 /* ── THE TAB ── */
