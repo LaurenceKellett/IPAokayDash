@@ -268,7 +268,7 @@ a{color:inherit;text-decoration:none}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .gcard{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--c);box-shadow:var(--shadow);text-align:left;padding:0;display:flex;flex-direction:column;overflow:hidden;min-width:0;transition:transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .18s}
 .gimg{aspect-ratio:1;overflow:hidden;background:var(--skel-b);display:flex;align-items:center;justify-content:center;color:var(--text-light)}
-.gimg img,.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.3,1),opacity .35s}
+.gimg img,.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.3,1),scale .6s cubic-bezier(.2,.7,.3,1),opacity .35s}
 .gimg .ms{font-size:26px}
 .gmeta{padding:9px 10px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:baseline}
 .gname{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -297,6 +297,8 @@ a{color:inherit;text-decoration:none}
 .g-brew{grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) 52px minmax(120px,1.4fr) 46px}
 .g-style{grid-template-columns:minmax(0,1.2fr) minmax(90px,1fr) minmax(120px,1.4fr) 46px}
 .thumb{width:42px;height:42px;overflow:hidden;background:var(--skel-b);display:flex;align-items:center;justify-content:center;color:var(--text-light)}
+/* Some previews have thin black bars down two sides; this crops them off. */
+img.small{scale:1.14}
 .thumb .ms{font-size:18px}
 .lname{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;text-align:left;font-size:13px;font-weight:600;padding:0}
 .lname>span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -1024,7 +1026,14 @@ const chartCard = (id, title, o = {}) => `<article class="card">
   ${o.after || ''}<div class="chart-chips" data-chips="${id}"></div><p class="chart-verdict" data-verdict="${id}"></p></article>`;
 const put = (what, id, html) => { const e = $(`[data-${what}="${id}"]`); if (e && e.innerHTML !== html) e.innerHTML = html; };
 const section = (h, p) => `<header class="section-header"><h2>${h}</h2><p>${p}</p></header>`;
-const photo = (b, cls = '') => b.img ? `<img src="${esc(b.img)}" alt="" loading="lazy" decoding="async" class="${cls}">` : ms('sports_bar');
+/* Photos are 2 to 4 MB straight from the camera. A list row only ever loads the small preview
+   that is inside the file; anywhere bigger starts with that and sharpens once it is on screen. */
+const photo = (b, row) => b.img ? `<img src="${esc(b.img)}?small" alt="" loading="lazy" decoding="async" class="small"${row ? '' : ` data-full="${esc(b.img)}"`}>` : ms('sports_bar');
+const sharpen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; const im = e.target, url = im.dataset.full, full = new Image(); sharpen.unobserve(im); if (!url) return;
+  full.src = url; full.decode().then(() => { if (im.dataset.full !== url) return; im.removeAttribute('data-full'); im.classList.remove('small'); im.src = url; }).catch(() => {});
+}), { rootMargin: '60px' });
+document.addEventListener('load', e => { if (e.target.dataset?.full) sharpen.observe(e.target); }, true);
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { const s = document.createElement('span'); s.className = 'ms'; s.textContent = 'sports_bar'; e.target.replaceWith(s); } }, true);
 const scoreBar = s => s == null ? '<span class="score"><b>n/a</b></span>' : `<span class="score"><i style="--s:${s / 100}"></i><b>${s}</b></span>`;
 const abvText = b => b.abvp == null ? 'No ABV' : b.abvp.toFixed(1) + '%';
@@ -1426,7 +1435,7 @@ function renderQueue() {
 
 /* ═══ ROWS ═══ one shape for a beer wherever it is listed; opening it slides out the entry. */
 const beerItem = b => `<div class="item"><div class="lrow g-beer${freshIds.has(b.id) ? ' is-fresh' : ''}" data-beer="${esc(b.id)}">
-  <span class="thumb">${photo(b)}</span><span class="lstack"><button class="lname" aria-expanded="false"><span class="t">${esc(b.name)}</span></button><span class="lmeta" style="display:block"></span></span>
+  <span class="thumb">${photo(b, true)}</span><span class="lstack"><button class="lname" aria-expanded="false"><span class="t">${esc(b.name)}</span></button><span class="lmeta" style="display:block"></span></span>
   <span class="lmeta h-brew">${b.brews[0] ? `<button class="link" data-brew="${esc(b.brews[0].id)}">${esc(b.brew)}</button>` : 'No brewery'}</span><span class="num h-abv">${abvText(b)}</span>${scoreBar(b.score)}</div></div>`;
 function beerList(box, list, sub) {
   $('.empty-note', box)?.remove();

@@ -124,6 +124,8 @@ The period and style in the header apply to every tab except Queue, which always
 
 **Counting.** Days and months are UK time. A beer made by two breweries counts for both. A beer leaves the queue once its `Content` is Posted or Scheduled, because by then the work is done. "Against that year" compares a score with the average for the year it was given, because the scoring has crept up. Beers that were all typed in on the first day are left out of the monthly chart until they are switched on.
 
+**Photos.** They are 2 to 4 MB each, straight from the camera. `/img/:id?small` returns the preview the camera stored inside the file, about 10 KB. Lists only load that; cards and entries show it first and then sharpen. Older photos have no preview inside, but are under 120 KB anyway.
+
 ### Look
 
 It follows the Fitness Tracker: square corners, hairline boxes, a figure with its chart beside it, and a plain sentence under the chart. Every colour is a CSS variable at the top of `index.html`, with a second set for dark. Charts read the same variables, so changing one changes both. The style colours were checked to stay apart for the common kinds of colour blindness in both themes; check again if you change one.
