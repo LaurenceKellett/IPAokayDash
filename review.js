@@ -96,7 +96,7 @@ function rSums(y) {
   r.five = [r.best, ...ranked.filter(b => b !== r.best)].filter(Boolean).slice(0, 5);
   // The first of these that is true is the line under the year.
   const others = per.filter(o => o.y !== +y && o.n > 30), so = r.live ? ' so far' : '';
-  r.head = all ? `Every beer since ${RMON[new Date(start).getMonth()]} ${D.years[0]}` : others.length && r.n > Math.max(...others.map(o => o.n)) ? `Your busiest year yet` : others.length && avg != null && avg - Math.max(...others.map(o => o.avg)) >= .3 ? 'Your best year for scores yet' : top[0]?.score === 100 ? `The year of ${top.length > 1 ? many(top.length, 'perfect score') : 'a perfect score'}` : prev && r.n > prev.n * 1.1 ? `${pct(r.n - prev.n, prev.n)} more beer than ${before}${r.live ? ' at this point' : ''}` : firstSeen.size ? `${nf(r.n)} beers${so}, and ${many(firstSeen.size, 'new brewery', 'new breweries')}` : `${nf(r.n)} beers${so}`;
+  r.head = all ? `Every beer since ${RMON[new Date(start).getMonth()]} ${D.years[0]}` : others.length && r.n > Math.max(...others.map(o => o.n)) ? 'The busiest year yet' : others.length && avg != null && avg - Math.max(...others.map(o => o.avg)) >= .3 ? 'The best year for scores yet' : top[0]?.score === 100 ? `The year of ${top.length > 1 ? many(top.length, 'perfect score') : 'a perfect score'}` : prev && r.n > prev.n * 1.1 ? `${pct(r.n - prev.n, prev.n)} more beer than ${before}${r.live ? ' at this point' : ''}` : firstSeen.size ? `${nf(r.n)} beers${so}, and ${many(firstSeen.size, 'new brewery', 'new breweries')}` : `${nf(r.n)} beers${so}`;
   return r;
 }
 
@@ -142,7 +142,7 @@ function rCards(r) {
   } });
 
   { const g = [...groupBy(r.L, b => b.g)].map(([k, l]) => ({ k, n: l.length, avg: avgOf(l) })).sort((a, b) => b.n - a.n); if (g.length > 1) { const H = 900, tiles = squarify(g, RC + 6, H + 6), most = g.find(o => o.k !== 'rest'), low = k => k === 'IPA' ? 'IPA' : groupName(k).toLowerCase().replace(' & ', ' and '), love = g.filter(o => o.n >= 5 && o.k !== 'rest' && o.avg != null).sort((a, b) => b.avg - a.avg)[0];
-    add({ key: 'styles', name: 'What you drank', bg: RINK, alt: `What you drank: ${g.map(o => `${groupName(o.k)} ${pct(o.n, r.n)}`).join(', ')}.`, draw(p) {
+    add({ key: 'styles', name: 'By style', bg: RINK, alt: `By style: ${g.map(o => `${groupName(o.k)} ${pct(o.n, r.n)}`).join(', ')}.`, draw(p) {
       tiles.forEach((q, i) => { const k = p.at(.15 + i * .13, 1), x = RP + q.x, y = 142 + q.y, w = q.w - 6, h = q.h - 6, col = RSTYLE[q.k], on = rInk(col); if (k <= 0) return; p.c.save(); p.c.beginPath(); p.c.rect(x, y + h * (1 - k), w, h * k); p.c.clip(); p.rect(x, y, w, h, col);
         // A head on every pour, which settles.
         p.rect(x, y + h * (1 - k), w, Math.min(26, h * .12) * (1 - p.at(1 + i * .13, .9)), '#fff7d6');
@@ -150,7 +150,7 @@ function rCards(r) {
         // Too narrow to read across, so it reads up.
         if (w <= 130 && w > 34 && h > 120) { p.c.save(); p.c.translate(x + w / 2 + 9, y + h - 18); p.c.rotate(-Math.PI / 2); p.text(`${groupName(q.k)}  ${pct(q.n, r.n)}`, 0, 0, { size: 26, w: 700, c: on, max: h - 36 }); p.c.restore(); }
         p.c.restore(); });
-      p.lines(`More ${low(most.k)} than anything else${!love ? '' : love === most ? `, and you scored it highest too, at ${f1(love.avg)}` : `. You scored ${low(love.k)} highest, at ${f1(love.avg)}`}.`, RP, 1160, { size: 44, w: 600, max: RC, lines: 3, lh: 54, k: p.at(1.6) });
+      p.lines(`More ${low(most.k)} than anything else${!love ? '' : love === most ? `, and it scored highest too, at ${f1(love.avg)}` : `. Highest scored: ${low(love.k)}, averaging ${f1(love.avg)}`}.`, RP, 1160, { size: 44, w: 600, max: RC, lines: 3, lh: 54, k: p.at(1.6) });
     } }); } }
 
   if (r.S.length > 11) { const lo = Math.floor(r.ranked.at(-1).score / 5), nb = 20 - lo, col = RC / nb, bins = Array.from({ length: nb }, () => []); [...r.ranked].reverse().forEach(b => bins[Math.min(19, Math.floor(b.score / 5)) - lo].push(b)); const order = GROUPS.map(g => g.k); bins.forEach(l => l.sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g)));
@@ -163,11 +163,11 @@ function rCards(r) {
       p.text(hi ? `${many(hi, 'beer')} scored 90 or more` : `Nothing reached 90`, RP, 1282, { size: 36, w: 600, k: p.at(2) });
     } }); }
 
-  { const t = r.brews.slice(0, 7), max = t[0]?.n || 1; if (t.length > 2) add({ key: 'breweries', name: 'Breweries', bg: RAMB, alt: `${many(r.brews.length, 'brewery', 'breweries')}${r.fresh ? `, ${r.fresh} of them new to you` : ''}. Most often ${t[0].w.name}, with ${t[0].n}.`, draw(p) {
-    const f = p.fig(nf(r.brews.length), RP - 8, 330, { size: 240, k: p.raw(.1, 1) }); p.text('breweries', RP + f.w + 22, 268, { size: 50, w: 700, max: RC - f.w - 22, k: p.at(.6) }); p.text(r.all ? 'in ' + many(new Set(r.lands.map(l => MAP_UK.has(l.k) ? 'UK' : l.k)).size, 'country', 'countries') : r.fresh === r.brews.length ? 'all of them new to you' : `${nf(r.fresh)} of them new to you`, RP + f.w + 22, 324, { size: 36, max: RC - f.w - 22, k: p.at(.7) });
+  { const t = r.brews.slice(0, 7), max = t[0]?.n || 1; if (t.length > 2) add({ key: 'breweries', name: 'Breweries', bg: RAMB, alt: `${many(r.brews.length, 'brewery', 'breweries')}${r.fresh ? `, ${r.fresh} of them for the first time` : ''}. Most often ${t[0].w.name}, with ${t[0].n}.`, draw(p) {
+    const f = p.fig(nf(r.brews.length), RP - 8, 330, { size: 240, k: p.raw(.1, 1) }); p.text('breweries', RP + f.w + 22, 268, { size: 50, w: 700, max: RC - f.w - 22, k: p.at(.6) }); p.text(r.all ? 'in ' + many(new Set(r.lands.map(l => MAP_UK.has(l.k) ? 'UK' : l.k)).size, 'country', 'countries') : r.fresh === r.brews.length ? 'all for the first time' : `${nf(r.fresh)} for the first time`, RP + f.w + 22, 324, { size: 36, max: RC - f.w - 22, k: p.at(.7) });
     t.forEach((o, i) => { const y = 440 + i * 108, e = p.at(.5 + i * .1), nw = !r.all && r.fresh < r.brews.length && !D.beers.some(b => b.y < +r.y && (b.breweryIds || []).includes(o.w.id)); const w = p.text(o.w.name, RP, y + 30, { size: 40, w: 700, max: 620, k: e }); if (nw && e > .5) { p.rect(RP + w + 18, y + 2, 72, 34, RINK); p.text('new', RP + w + 54, y + 27, { size: 24, w: 700, c: RYEL, align: 'center' }); }
       p.text(o.avg == null ? '' : 'average ' + f1(o.avg), RW - RP - 110, y + 30, { size: 30, align: 'right', k: e, a: .8 }); p.text(o.n, RW - RP, y + 30, { size: 42, w: 800, align: 'right', k: e }); p.rect(RP, y + 50, RC * o.n / max * p.at(.6 + i * .1, .9), 22, RINK); });
-    p.text(`${pct(t[0].n, r.n)} of everything ${r.all ? 'you have had' : 'this year'} came from ${t[0].w.name}`.replace('this year', r.live ? 'this year' : 'in ' + r.y), RP, 1270, { size: 34, w: 600, max: RC, k: p.at(1.8) });
+    p.text(`${pct(t[0].n, r.n)} of everything ${r.all ? 'since ' + D.years[0] : 'this year'} came from ${t[0].w.name}`.replace('this year', r.live ? 'this year' : 'in ' + r.y), RP, 1270, { size: 34, w: 600, max: RC, k: p.at(1.8) });
   } }); }
 
   { const { marks } = mapMarks(r.L), uk = marks.filter(m => m.land === 'UK' || m.land === 'Ireland' || m.land === 'Isle of Man'), away = new Set(marks.map(m => m.land).filter(l => l !== 'UK')).size; if (marks.length > 4) { const W = RW, H = 940, home = uk.length > 4, cam = home ? { ...mapFit([-8.4, 49.8, 2, 58.8], W, H, 0) } : mapFit(MAP_BOX.world, W, H, 20), list = home ? uk : mapByLand(marks), biggest = Math.max(...list.map(m => m.n)), k = Math.min(15, 92 / Math.sqrt(biggest), Math.sqrt(.055 * W * H / sum(list.map(m => m.n)))), side = m => Math.max(10, k * Math.sqrt(m.n)), pos = mapSpread(list, cam, W, H, side, 3), px = []; mapPixels(cam, W, H, 15, new Set(['United Kingdom', 'Ireland', 'Isle of Man']), (x, y, a, s) => px.push([x, y, 13 * (.35 + .65 * a), s, Math.hypot(x - W / 2, y - H / 2)]));
@@ -188,15 +188,15 @@ function rCards(r) {
     } }); }
 
   if (r.abv.length > 11) { const st_ = r.abv[0], v = r.abv.map(b => b.abvp).sort(asc), mid = quant(v, .5), W = [[0, .6, '0.5 or less'], [.6, 4, 'under 4'], [4, 5, '4s'], [5, 6, '5s'], [6, 7, '6s'], [7, 9, '7s and 8s'], [9, 99, '9 and up']].map(([a, b, n]) => ({ n, c: v.filter(x => x >= a && x < b).length })), max = Math.max(...W.map(o => o.c)), weak = v.filter(x => x <= .5).length, tone = ['#fff3a6', '#ffe15c', '#fcc02a', '#f0a000', '#d98200', '#b96600', '#8f4a00'];
-    add({ key: 'strength', name: 'Strength', bg: '#2c1800', ink: '#fff7e6', alt: `Your usual strength was ${f1(mid)}%. The strongest was ${st_.name} at ${abvText(st_)}.`, get: () => [want(st_, 250, 330)], draw(p) {
-      p.fig(f1(mid) + '%', RP - 8, 330, { size: 240, k: p.raw(.1, 1), max: RC }); p.text('your usual strength', RP, 410, { size: 46, w: 700, k: p.at(.6) });
+    add({ key: 'strength', name: 'Strength', bg: '#2c1800', ink: '#fff7e6', alt: `The usual strength was ${f1(mid)}%. The strongest was ${st_.name} at ${abvText(st_)}.`, get: () => [want(st_, 250, 330)], draw(p) {
+      p.fig(f1(mid) + '%', RP - 8, 330, { size: 240, k: p.raw(.1, 1), max: RC }); p.text('the usual strength', RP, 410, { size: 46, w: 700, k: p.at(.6) });
       W.forEach((o, i) => { const y = 480 + i * 62, k = p.at(.5 + i * .09, .9); p.text(o.n, RP, y + 34, { size: 30, w: 600, a: .85 }); p.rect(RP + 200, y, Math.max(o.c ? 4 : 0, (RC - 290) * o.c / max) * k, 48, tone[i]); p.text(o.c, RP + 200 + (RC - 290) * o.c / max * k + 16, y + 35, { size: 30, w: 700, k: p.at(1 + i * .09) }); });
       const y = 950; p.photo(shots.get(st_), st_, RP, y, 250, 330, p.raw(1.1, .8)); const x = RP + 284, w = RC - 284; p.text('The strongest', x, y + 40, { size: 30, w: 600, a: .75, k: p.at(1.4) }); const e = p.lines(st_.name, x, y + 98, { size: 48, w: 700, max: w, lines: 2, lh: 54, k: p.at(1.5) }); p.text(`${st_.brew ? st_.brew + '  ·  ' : ''}${abvText(st_)}`, x, e + 48, { size: 32, max: w, k: p.at(1.6) }); p.lines(weak ? `${many(weak, 'beer')} had next to no alcohol` : '', x, y + 316, { size: 32, w: 600, max: w, lines: 1, k: p.at(1.9) });
     } }); }
 
   if (r.real.length > 11) { const m = Math.max(...r.wd), di = r.wd.indexOf(m), [bd, bl] = [...r.days].sort((a, b) => b[1].length - a[1].length)[0], bdT = new Date(bd + 'T12:00'), top = byScore(bl)[0], n = sum(r.wd);
     add({ key: 'when', name: 'When', bg: RYEL, alt: `${RDOW[di]} was the day: ${pct(m, n)} of beers. The most logged in one day was ${bl.length}, on ${rDay(bdT, r.all)}.`, draw(p) {
-      p.lines(RDOW[di] + 's', RP - 4, 300, { size: 170, w: 400, fig: true, max: RC + 10, lines: 1, k: p.at(.1, .8) }); p.text(`${pct(m, n)} of your beers, more than any other day`, RP, 376, { size: 38, w: 600, max: RC, k: p.at(.6) });
+      p.lines(RDOW[di] + 's', RP - 4, 300, { size: 170, w: 400, fig: true, max: RC + 10, lines: 1, k: p.at(.1, .8) }); p.text(`${pct(m, n)} of the beers, more than any other day`, RP, 376, { size: 38, w: 600, max: RC, k: p.at(.6) });
       const cw = (RC + 14) / 7, base = 900, u = 420; r.wd.forEach((c, i) => { const h = c / m * u * p.at(.5 + i * .07, .9), x = RP + i * cw; p.rect(x, base - h, cw - 14, h, i === di ? '#ffffff' : RINK); p.text(c, x + (cw - 14) / 2, base - h - 16, { size: 32, w: 700, align: 'center', k: p.at(1.1 + i * .07) }); p.text(RDOW[i].slice(0, 3), x + (cw - 14) / 2, base + 44, { size: 30, w: 600, align: 'center' }); });
       p.line(RP, 1000, RW - RP, 1000, .3); const f = p.fig(bl.length, RP - 5, 1150, { size: 150, k: p.raw(1.3, .8) }); p.text('logged in one day', RP + f.w + 24, 1096, { size: 42, w: 700, max: RC - f.w - 24, k: p.at(1.5) }); p.text(`${RDOW[(bdT.getDay() + 6) % 7]} ${rDay(bdT, r.all)}`, RP + f.w + 24, 1146, { size: 34, k: p.at(1.6) }); p.text(`The best of them was ${top.name}${top.score == null ? '' : `, at ${top.score}`}`, RP, 1240, { size: 34, w: 600, max: RC, k: p.at(1.9) });
     } }); }
@@ -206,7 +206,7 @@ function rCards(r) {
     const k = p.raw(.1, .8), tip = p.at(1.1, .5) * .06; p.c.save(); p.c.translate(RP + 60 + 235, 160 + 590); p.c.rotate(-tip); p.photo(shots.get(b), b, -235, -590, 470, 590, k); p.c.restore();
     p.fig(b.score, RW - RP, 746, { size: 240, align: 'right', k: p.raw(.7, 1), max: 330 }); p.text('out of 100', RW - RP, 520, { size: 32, a: .75, align: 'right', k: p.at(1) });
     const y = p.lines(b.name, RP, 930, { size: 78, w: 700, max: RC, lines: 2, lh: 86, k: p.at(.9) }); p.text(by(b).join('  ·  '), RP, y + 62, { size: 36, a: .85, max: RC, k: p.at(1.2) });
-    p.lines(r.avg != null ? `${Math.round(r.avg - b.score)} points under your average${r.lows > 1 ? `, and not alone: ${r.lows} beers scored ${b.score}` : ''}.` : '', RP, 1230, { size: 36, w: 600, max: RC, lines: 2, lh: 46, k: p.at(1.6) });
+    p.lines(r.avg != null ? `${Math.round(r.avg - b.score)} points under the average${r.lows > 1 ? `, and not alone: ${r.lows} beers scored ${b.score}` : ''}.` : '', RP, 1230, { size: 36, w: 600, max: RC, lines: 2, lh: 46, k: p.at(1.6) });
   } }); }
 
   { const a = r.real.at(-1), z = r.real[0]; if (!r.all && a && z && a !== z) add({ key: 'ends', name: 'First and last', bg: RPAPER, alt: `The first was ${a.name} on ${rDay(a.t)}. The latest was ${z.name} on ${rDay(z.t)}.`, get: () => [want(a, 440, 580), want(z, 440, 580)], draw(p) {
@@ -219,14 +219,14 @@ function rCards(r) {
       p.text('Beers', RP, 200, { size: 44, w: 700, k: p.at(.1) }); P.forEach((o, i) => { const h = o.n / mx * 330 * p.at(.3 + i * .1, .9), x = RP + i * w; p.rect(x, 620 - h, w - 20, h, me(o) ? RINK : '#fff', me(o) ? 1 : .55); p.text(nf(o.n), x + (w - 20) / 2, 620 - h - 16, { size: 36, w: 700, align: 'center', k: p.at(.8 + i * .1) }); p.text(o.y, x + (w - 20) / 2, 668, { size: 32, w: me(o) ? 800 : 500, align: 'center' }); });
       p.text('Average score', RP, 800, { size: 44, w: 700, k: p.at(.6) }); p.text(`from ${lo} to ${hi}`, RW - RP, 800, { size: 28, a: .75, align: 'right', k: p.at(.7) }); const Y = v => 1130 - (v - lo) / (hi - lo) * 230, pt = P.map((o, i) => [RP + i * w + (w - 20) / 2, o.avg == null ? null : Y(o.avg), o]).filter(q => q[1] != null), K = p.at(.9, 1.2) * (pt.length - 1); p.c.save(); p.c.strokeStyle = RINK; p.c.lineWidth = 5; p.c.beginPath(); pt.forEach((q, i) => { if (!i) return p.c.moveTo(q[0], q[1]); const f = rClamp(K - i + 1); if (f > 0) p.c.lineTo(pt[i - 1][0] + (q[0] - pt[i - 1][0]) * f, pt[i - 1][1] + (q[1] - pt[i - 1][1]) * f); }); p.c.stroke(); p.c.restore();
       pt.forEach(([x, y, o], i) => { const e = p.at(.9 + i * .22, .4), z = (me(o) ? 16 : 12) * e; p.rect(x - z, y - z, z * 2, z * 2, RINK); if (!me(o)) p.rect(x - z + 5, y - z + 5, z * 2 - 10, z * 2 - 10, '#fff'); p.text(f1(o.avg), x, y - 34, { size: 36, w: 700, align: 'center', k: p.at(1.1 + i * .22) }); });
-      p.lines(`${bestA.y} is the year you scored highest${r.live ? `. ${r.y} still has ${many(r.left, 'day')} to go` : ''}`, RP, 1262, { size: 36, w: 600, max: RC, lines: 1, k: p.at(2) });
+      p.lines(`${bestA.y} is the highest scoring year${r.live ? `. ${r.y} still has ${many(r.left, 'day')} to go` : ''}`, RP, 1262, { size: 36, w: 600, max: RC, lines: 1, k: p.at(2) });
     } }); }
 
   add(rFinale(r)); return cards;
 }
 /* The whole of it on one page: six figures, and a barcode whose bars are the days. */
 function rFinale(r) {
-  const F = [[nf(r.n), 'beers'], [r.avg == null ? 'n/a' : f1(r.avg), 'average score'], [nf(r.brews.length), 'breweries'], r.all ? [nf(D.years.length), 'years'] : [nf(r.fresh), 'new to you'], [nf(new Set(r.lands.map(l => MAP_UK.has(l.k) ? 'UK' : l.k)).size), 'countries'], [r.best ? String(r.best.score) : 'n/a', 'top score']];
+  const F = [[nf(r.n), 'beers'], [r.avg == null ? 'n/a' : f1(r.avg), 'average score'], [nf(r.brews.length), 'breweries'], r.all ? [nf(D.years.length), 'years'] : [nf(r.fresh), 'new breweries'], [nf(new Set(r.lands.map(l => MAP_UK.has(l.k) ? 'UK' : l.k)).size), 'countries'], [r.best ? String(r.best.score) : 'n/a', 'top score']];
   const N = 95, bars = Array.from({ length: N }, () => 0); r.real.forEach(b => { bars[Math.min(N - 1, Math.floor((b.t - r.start) / Math.max(1, (r.all ? r.end : +new Date(+r.y + 1, 0, 1)) - r.start) * N))]++; }); const m = Math.max(1, ...bars);
   return { key: 'all', name: 'All of it', bg: RYEL, alt: `${r.all ? 'All years' : r.y}: ${F.map(f => f.join(' ')).join(', ')}.`, draw(p) {
     p.fig(r.all ? `${r.from}–${String(r.to).slice(2)}` : r.y, RP - 10, 370, { size: 290, max: RC + 20, k: p.raw(.05, 1) }); p.lines(r.head, RP, 452, { size: 42, w: 600, max: RC, lines: 1, k: p.at(.5) });
