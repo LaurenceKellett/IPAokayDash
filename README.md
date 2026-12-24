@@ -132,6 +132,10 @@ It follows the Fitness Tracker: square corners, hairline boxes, a figure with it
 
 Light or dark follows the device unless it is set under the settings button, and is kept in `localStorage` as `ipaokay-theme`.
 
+### Opening a beer
+
+On a computer (1000px and wider) a beer opens in a panel from the right, under the header. The page stays usable beside it: click another beer to swap, use the arrow keys or buttons to step through the list it came from, and press Escape or click the same beer to close. Lists narrow to stay clear of the panel; tabs with charts do not. On a tablet or phone a row opens in place and a photo opens a sheet. "Open all on this page" always opens rows in place.
+
 ### Motion
 
 - Changing theme sends a wave of beer across the page. It is a View Transition; browsers without them switch at once.

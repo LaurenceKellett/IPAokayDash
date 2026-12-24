@@ -309,6 +309,7 @@ img.small{scale:1.14}
 .lstack .lname{max-width:100%}
 .num{font-variant-numeric:tabular-nums;font-size:12.5px;text-align:right}
 .num b{font-weight:700;font-size:13.5px}
+.h-brew .link{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .link{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}
 .link:hover{text-decoration-color:currentColor}
 /* The score bar: IPAokay's own, black on white and always out of 100. */
@@ -438,6 +439,24 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
 .dual input+input::-webkit-slider-runnable-track{background:transparent}
 .dual input+input::-moz-range-track{background:transparent}
 .count-line{font-size:12px;color:var(--text-muted);padding:10px 22px 0}
+
+/* ── SIDE PANEL ── where a beer opens on a computer. It sits under the header and over the page. */
+.side{position:fixed;right:0;bottom:0;top:90px;width:clamp(350px,34vw,440px);z-index:90;background:var(--surface);border-left:1px solid var(--border-strong);box-shadow:var(--shadow-callout);display:flex;flex-direction:column}
+.side[hidden]{display:none}
+.side .modal-bar{flex:none}
+.side-fam{margin-right:auto}
+.side-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:20px 22px 28px}
+.side .detail{grid-template-columns:minmax(0,1fr);gap:18px}
+.side .photo{aspect-ratio:auto;height:min(396px,42vh)}
+.fly{position:fixed;z-index:95;transform-origin:0 0;pointer-events:none;margin:0}
+.tab-content{transition:padding-right .44s cubic-bezier(.2,.8,.2,1)}
+.tab-content.no-ease{transition:none}
+.lrow,.gcard{scroll-margin:110px 0 20px}
+.lrow.is-shown{background:var(--bg);box-shadow:inset 3px 0 0 var(--text)}
+.acc .lrow.is-shown{background:none;box-shadow:none}
+.acc .lrow.is-shown .t{text-decoration:underline;text-underline-offset:3px}
+.gcard.is-shown{outline:2px solid var(--text);outline-offset:-1px}
+@media(max-width:1240px){.beside .g-beer{grid-template-columns:42px minmax(0,1.5fr) minmax(0,1fr) 118px}.beside .g-beer .h-abv{display:none}}
 
 /* ── WINDOWS, TIP, TOAST ── */
 .modal-back{position:fixed;inset:0;z-index:300;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:20px}
@@ -648,6 +667,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
 <div class="sheet" id="settingsSheet" role="dialog" aria-label="Settings"></div>
 <div class="sheet" id="scopeSheet" role="dialog" aria-label="What to show"></div>
+<aside class="side" id="side" role="dialog" aria-labelledby="beerModalTitle" hidden></aside>
 <div class="modal-back" id="beerModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="beerModalTitle"></div></div>
 <div class="modal-back" id="chartModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle"></div></div>
 <!-- The wave that carries a change of theme. -->
@@ -1441,13 +1461,13 @@ function beerList(box, list, sub) {
   $('.empty-note', box)?.remove();
   if (!list.length) { box.innerHTML = '<p class="empty-note">No beers match.</p>'; return; }
   keyed(box, list, b => b.id, beerItem, (e, b) => { const m = $('.lmeta', e), t = sub ? sub(b) : `${b.tag}${innerWidth < 1000 ? ', ' + abvText(b) : ''}`; if (m.textContent !== t) m.textContent = t; });
-  growIn(box, 1000);
+  growIn(box, 1000); markShown();
 }
 function beerDetail(b, tag = 'h3') {
   const same = D.beers.filter(x => x.fam === b.fam && x.score != null), fa = avgOf(same), below = b.score == null ? 0 : D.sorted.filter(s => s < b.score).length / D.sorted.length;
-  const say = b.score == null ? 'Not scored yet.' : `Better than ${Math.round(below * 100)}% of your beers${fa == null || same.length < 3 ? '' : `, and ${Math.abs(b.score - fa) < .5 ? 'level with' : `${nf(Math.abs(b.score - fa))} ${b.score > fa ? 'above' : 'below'}`} your ${esc(b.fam)} average`}.`;
+  const say = b.score == null ? 'Not scored yet.' : `${b.score >= D.sorted.at(-1) ? 'Nothing you have logged scores higher' : below < .005 ? 'Your lowest score' : `Better than ${Math.min(99, Math.round(below * 100))}% of your beers`}${fa == null || same.length < 3 ? '' : `, and ${Math.abs(b.score - fa) < .5 ? 'level with' : `${nf(Math.abs(b.score - fa))} ${b.score > fa ? 'above' : 'below'}`} your ${esc(b.fam)} average`}.`;
   const fact = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '', link = niceUrl(b.beerLink);
-  return `<div class="detail"><div class="photo">${photo(b)}</div><div><${tag} id="beerModalTitle"${tag === 'h3' ? '' : ''}>${esc(b.name)}</${tag}>
+  return `<div class="detail"><div class="photo">${photo(b)}</div><div><${tag}${tag === 'h3' ? ' id="beerModalTitle"' : ''}>${esc(b.name)}</${tag}>
     <p class="by">${b.brews.length ? b.brews.map(x => `<button class="link" data-brew="${esc(x.id)}">${esc(x.name)}</button>`).join(' & ') : 'No brewery'}</p>
     <div class="fig">${b.score ?? 'n/a'}<small>out of 100</small></div>${b.score == null ? '' : `<div class="dbar"><i style="--s:${b.score / 100}"></i>${fa == null ? '' : `<b style="left:${fa}%" data-tip="Your ${esc(b.fam)} average|${f1(fa)}"></b>`}</div>`}<p class="chart-verdict">${say}</p>
     <dl class="dfacts">${fact('Style', `${sw(famVar(b.fam))} ${esc(b.tag)}`)}${fact('Strength', b.abvp == null ? '' : abvText(b))}${fact('In detail', esc(b.brewTagDetail))}${fact('Logged', niceDate(b.t))}${fact('Status', esc(b.content))}${fact('Photograph', esc(b.photo))}${fact(b.isPosted ? 'Posted' : b.done ? 'Scheduled' : 'Planned for', b.postedT ? niceDate(b.postedT) : '')}</dl>
@@ -1462,12 +1482,12 @@ function toggleBeer(row, open) {
 }
 addEventListener('click', e => {
   if (!D) return; const t = e.target;
-  const br = t.closest?.('[data-brew]'); if (br) { shut($('#beerModal')); unlock(); return goBrewery(br.dataset.brew); }
-  const g = t.closest?.('[data-open]'); if (g) return openBeer(g.dataset.open, $('img', g));
+  const br = t.closest?.('[data-brew]'); if (br) { shut($('#beerModal')); unlock(); closeSide(); return goBrewery(br.dataset.brew); }
+  const g = t.closest?.('[data-open]'); if (g) return openBeer(g.dataset.open, $('img', g), g);
   const x = t.closest?.('[data-expand]'); if (x) return openFig(x.dataset.expand, x);
   const day = t.closest?.('[data-day]'); if (day) return openDay(day);
   if (t.closest?.('a')) return;
-  const row = t.closest?.('.lrow[data-beer]'); if (row) return toggleBeer(row);
+  const row = t.closest?.('.lrow[data-beer]'); if (row) return wide.matches && !row.parentElement.classList.contains('is-open') ? openBeer(row.dataset.beer, $('.thumb img', row), row) : toggleBeer(row);
   const h = t.closest?.('.lrow[data-host]'); if (h) return toggleHost(h);
   const s = t.closest?.('[data-seg] button'); if (s && !s.classList.contains('active')) {
     const box = s.parentElement, was = $('.active', box); was?.classList.remove('active'); was?.setAttribute('aria-pressed', false); s.classList.add('active'); s.setAttribute('aria-pressed', true); slideInk(was, s);
@@ -1521,7 +1541,7 @@ function renderBeers() {
   $('#bCount').innerHTML = `<b style="color:var(--text)">${many(l.length, 'beer')}</b>${l.length && scoresOf(l).length ? `, average ${f1(avgOf(l))}` : ''}${words.length ? ` · ${esc(words.join(', '))} <button class="link" id="bClear2">Clear</button>` : ''}`;
   $('#bHead').hidden = gal || !l.length; $('#bList').hidden = gal; $('#bGallery').hidden = !gal;
   $$('#bHead button').forEach(b => { const on = b.dataset.a === f.sort || b.dataset.b === f.sort; b.classList.toggle('on', on); b.classList.toggle('asc', f.sort === b.dataset.b); });
-  if (gal) { $('#bGallery .empty-note')?.remove(); if (show.length) keyed($('#bGallery'), show, b => b.id, galleryCard); else $('#bGallery').innerHTML = '<p class="empty-note">No beers match.</p>'; }
+  if (gal) { $('#bGallery .empty-note')?.remove(); if (show.length) { keyed($('#bGallery'), show, b => b.id, galleryCard); markShown(); } else $('#bGallery').innerHTML = '<p class="empty-note">No beers match.</p>'; }
   else beerList($('#bList'), show);
   pager($('#bPager'), f.page, pages, p => { f.page = p; save(); renderBeers(); $('#tab-beers').scrollIntoView({ block: 'start', behavior: motionOff() ? 'auto' : 'smooth' }); });
   save();
@@ -1664,8 +1684,9 @@ const lock = () => { document.documentElement.style.overflow = 'hidden'; }, unlo
 function openModal(id, focus) { backTo = document.activeElement; hideTip(); const m = $('#' + id); m.classList.remove('closing'); m.classList.add('open'); lock(); (focus || $('button', m))?.focus({ preventScroll: true }); }
 function closeModal(id) { const m = $('#' + id); if (!m.classList.contains('open')) return; shut(m); unlock(); backTo?.isConnected && backTo.focus({ preventScroll: true }); if (id === 'chartModal') { bigChart?.destroy(); bigChart = null; } }
 /* The photo itself travels from the card to the window. */
-function openBeer(id, img) {
-  const b = D.byId.get(id); if (!b) return; const box = $('#beerModal .modal'), from = img?.isConnected && !motionOff() ? img.getBoundingClientRect() : null;
+function openBeer(id, img, el) {
+  if (wide.matches) return openSide(id, img, el);
+  const b = D.byId.get(id); if (!b) return; const box = $('#beerModal .modal'), from = img?.isConnected && !motionOff() ? img.parentElement.getBoundingClientRect() : null;
   box.classList.toggle('from-photo', !!from);
   box.innerHTML = `<div class="modal-bar"><span class="lbl" style="margin-right:auto">${esc(b.fam)}</span><button class="icon-btn" data-close aria-label="Close">${ms('close')}</button></div><div class="modal-body">${beerDetail(b, 'h3')}</div>`;
   openModal('beerModal', $('[data-close]', box)); growIn($('.detail', box), 900);
@@ -1675,6 +1696,63 @@ function openBeer(id, img) {
   ph.animate([{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${s})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' })
     .finished.catch(() => {}).then(() => { ph.style.position = ph.style.zIndex = ''; box.classList.remove('from-photo'); box.style.animation = 'none'; setTimeout(() => { box.style.animation = ''; }, 0); });
 }
+/* On a computer a beer opens in a panel from the right. The page stays live beside it, so the
+   next beer is one click, or one arrow key, away. Lists narrow to stay in view; tabs with
+   charts do not, because redrawing every chart to fit would cost more than it shows. */
+const wide = matchMedia('(min-width:1000px)'), side = $('#side'), SLIDE = { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)' };
+let shown = null, sideList = null;
+const sideRows = () => sideList?.isConnected ? $$('[data-beer],[data-open]', sideList).filter(e => (e.closest('.item') || e).parentElement === sideList) : [];
+const isShown = e => (e.dataset.beer || e.dataset.open) === shown;
+function markShown() {
+  const say = (e, on) => $('.lname', e)?.setAttribute('aria-expanded', on || e.parentElement.classList.contains('is-open'));
+  $$('.is-shown').forEach(e => { if (!isShown(e)) { e.classList.remove('is-shown'); say(e, false); } });
+  if (!shown) return;
+  $$(`[data-beer="${CSS.escape(shown)}"],[data-open="${CSS.escape(shown)}"]`).forEach(e => { e.classList.add('is-shown'); say(e, true); });
+  const l = sideRows(), i = l.findIndex(isShown), [prev, next] = $$('[data-step]', side); if (!prev) return;
+  prev.hidden = next.hidden = l.length < 2; prev.disabled = i < 1; next.disabled = i < 0 || i > l.length - 2;
+}
+function makeRoom(on) {
+  const tab = $('#tab-' + st.tab); if (!['beers', 'breweries', 'styles'].includes(st.tab)) return;
+  const cards = motionOff() ? [] : $$('#bGallery:not([hidden]) .gcard', tab), was = cards.map(c => c.getBoundingClientRect());
+  tab.classList.toggle('no-ease', !!cards.length || motionOff());
+  tab.style.paddingRight = on ? Math.max(0, side.offsetWidth + 20 - (document.documentElement.clientWidth - tab.getBoundingClientRect().right)) + 'px' : '';
+  tab.classList.toggle('beside', on);
+  if (on && cards.length) $('.gcard.is-shown', tab)?.scrollIntoView({ block: 'nearest' });
+  cards.forEach((c, i) => { const n = c.getBoundingClientRect(), x = was[i].left - n.left, y = was[i].top - n.top; if (x || y) c.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], SLIDE); });
+}
+function fillSide(b) { $('.side-fam', side).textContent = b.fam; const box = $('.side-body', side); box.innerHTML = beerDetail(b); box.scrollTop = 0; return box; }
+function openSide(id, img, el) {
+  const b = D.byId.get(id); if (!b) return; if (shown === id && el) return closeSide();
+  const first = !shown, from = img?.isConnected && !motionOff() ? img.parentElement.getBoundingClientRect() : null;
+  hideTip(); $$('.fly').forEach(f => f.remove()); shown = id; sideList = el ? (el.closest('.item') || el).parentElement : null;
+  if (first) {
+    side.getAnimations().forEach(a => a.cancel()); side.hidden = false; side.style.top = $('.header').getBoundingClientRect().bottom + 'px';
+    side.innerHTML = `<div class="modal-bar"><span class="lbl side-fam"></span><button class="icon-btn" data-step="-1" aria-label="Previous beer" data-tip="Previous|Left arrow key">${ms('arrow_back')}</button><button class="icon-btn" data-step="1" aria-label="Next beer" data-tip="Next|Right arrow key">${ms('arrow_forward')}</button><button class="icon-btn" data-side-close aria-label="Close">${ms('close')}</button></div><div class="side-body"></div>`;
+  }
+  const box = fillSide(b), ph = $('.photo', box), to = ph.getBoundingClientRect(); markShown(); if (first) makeRoom(true);
+  if (!side.contains(document.activeElement) || document.activeElement.disabled) $('[data-side-close]', side).focus({ preventScroll: true });
+  growIn($('.detail', box), 900); if (motionOff()) return;
+  if (first) side.animate([{ transform: 'translateX(102%)' }, { transform: 'none' }], SLIDE);
+  else $('.detail', box).lastElementChild.animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: SLIDE.easing });
+  if (!from) return;
+  // The photo travels from the row to the panel as a copy above both, and lands as the panel does.
+  const fly = ph.cloneNode(true); fly.classList.add('fly'); $$('[data-full]', fly).forEach(i => i.removeAttribute('data-full')); fly.setAttribute('aria-hidden', true);
+  Object.assign(fly.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px' }); document.body.append(fly); ph.style.visibility = 'hidden';
+  fly.animate([{ transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})` }, { transform: 'none' }], SLIDE).finished.catch(() => {}).then(() => { fly.remove(); ph.style.visibility = ''; });
+}
+function closeSide(now) {
+  if (!shown) return; const el = sideRows().find(isShown), held = side.contains(document.activeElement); shown = null; $$('.fly').forEach(f => f.remove()); markShown(); makeRoom(false);
+  if (held && el?.offsetParent) ($('.lname', el) || el).focus({ preventScroll: true });
+  const gone = () => { if (!shown) { side.hidden = true; side.innerHTML = ''; } };
+  if (now || motionOff()) return gone();
+  const a = side.animate([{ transform: 'none' }, { transform: 'translateX(102%)' }], { duration: 250, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' }); a.finished.then(() => { gone(); a.cancel(); }, () => {});
+}
+function stepSide(d) {
+  const l = sideRows(), next = l[l.findIndex(isShown) + d]; if (!next || !l.some(isShown)) return;
+  openSide(next.dataset.beer || next.dataset.open, $('img', next), next); next.scrollIntoView({ block: 'nearest', behavior: motionOff() ? 'auto' : 'smooth' });
+}
+side.addEventListener('click', e => { const s = e.target.closest('[data-step]'); if (s) stepSide(+s.dataset.step); else if (e.target.closest('[data-side-close]')) closeSide(); });
+wide.addEventListener('change', () => closeSide(true));
 /* A chart, larger: the same chart with its axis under your control, and the figures as a table. */
 let bigChart = null;
 function openFig(id) {
@@ -1696,7 +1774,8 @@ function openFig(id) {
 }
 $$('.modal-back').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m.id); }));
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal('beerModal'); closeModal('chartModal'); closeSheets(); hideTip(); }
+  if (e.key === 'Escape') { if (!$('.modal-back.open,.sheet.open')) closeSide(); closeModal('beerModal'); closeModal('chartModal'); closeSheets(); hideTip(); }
+  if (shown && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !$('.modal-back.open,.sheet.open') && !e.target.closest?.('input,select,textarea')) { e.preventDefault(); stepSide(e.key === 'ArrowLeft' ? -1 : 1); }
   if (e.key === 'Tab') { const m = $('.modal-back.open .modal'); if (!m) return; const f = $$('button,a[href],input,select', m).filter(x => x.offsetParent && !x.disabled); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } }
 });
 
@@ -1730,6 +1809,7 @@ function draw() {
 }
 function setTab(k) {
   if (k === st.tab && $('#tab-' + k).classList.contains('active')) return;
+  closeSide();
   const i = TABS.findIndex(t => t.k === st.tab), j = TABS.findIndex(t => t.k === k), from = $('.tab-btn.active'), to = $(`[data-tab="${k}"]`), el = $('#tab-' + k), first = !el.dataset.made;
   from?.classList.remove('active'); from?.removeAttribute('aria-current'); to.classList.add('active'); to.setAttribute('aria-current', 'page'); slideInk(from, to);
   to.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1797,7 +1877,9 @@ async function load() {
   if (had) D.beers.forEach(b => { if (!had.has(b.id)) freshIds.add(b.id); });
   document.body.classList.remove('is-loading'); $('#empty').hidden = true; stale = new Set(TABS.map(t => t.k));
   $('#tab-' + st.tab).classList.add('active'); if (st.fam !== 'all' && !GROUPS.some(g => g.k === st.fam)) st.fam = 'all';
-  paintScope(); stamp(); draw(); return true;
+  paintScope(); stamp(); draw();
+  if (shown) { if (D.byId.has(shown)) { fillSide(D.byId.get(shown)); markShown(); } else closeSide(true); }
+  return true;
 }
 let syncing = false;
 async function sync() {
@@ -1833,7 +1915,7 @@ $('#syncBtn').onclick = sync;
 addEventListener('click', e => { if (e.target.closest?.('#pourBack')) setScope({ fam: 'all' }); if (e.target.closest?.('#qMoreBtn')) { bestN += 20; renderQueue(); } const t = e.target.closest?.('.tile'); if (t) { hideTip(); const k = t.dataset.k; if (k.startsWith('g:')) setScope({ fam: k.slice(2) }); else if (k.startsWith('t:')) goBeers({ tag: k.slice(2) }); } });
 const tabFade = () => { const t = $('#tabs'); t.parentElement.classList.toggle('more-right', t.scrollWidth - t.clientWidth - t.scrollLeft > 4); };
 $('#tabs').addEventListener('scroll', tabFade, { passive: true }); addEventListener('resize', tabFade); document.fonts?.ready.then(tabFade);
-let lastW = innerWidth; addEventListener('resize', later(() => { if (innerWidth === lastW || !D) return; lastW = innerWidth; holdMotion = true; if (st.tab === 'summary') renderPour(scoped()); holdMotion = false; }, 200));
+let lastW = innerWidth; addEventListener('resize', later(() => { if (innerWidth === lastW || !D) return; lastW = innerWidth; holdMotion = true; if (shown) makeRoom(true); if (st.tab === 'summary') renderPour(scoped()); holdMotion = false; }, 200));
 setInterval(() => { if (!syncing && D) stamp(); }, 6e4);
 paintTabs(); tabFade(); paintSettings(); $('meta[name="theme-color"]').content = cssVar('--surface'); load();
 </script>
