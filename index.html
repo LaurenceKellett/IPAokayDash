@@ -1223,7 +1223,7 @@ function renderCal(S) {
   $('#calDay').innerHTML = '';
   const steps = '<span class="steps">' + [1, 2, 3, 4, 5].map(i => `<i style="background:var(--hm${i})"></i>`).join('') + '</span>';
   $('#calScale').innerHTML = st.ui.cal === 'n' ? `1 beer ${steps} 8 or more` : `Under 60 ${steps} 90 or more`;
-  put('sub', 'cal', st.ui.cal === 'n' ? 'Darker means more beers logged that day. Tap a day to see them.' : 'Darker means a better average that day. Tap a day to see the beers.');
+  put('sub', 'cal', st.ui.cal === 'n' ? 'The stronger the colour, the more beers that day. Tap a day to see them.' : 'Darker means a better average that day. Tap a day to see the beers.');
   const wd = [0, 0, 0, 0, 0, 0, 0]; S.filter(b => b.day !== D.importDay).forEach(b => wd[(new Date(b.t).getDay() + 6) % 7]++);
   const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], tot = sum(wd), hi = wd.indexOf(Math.max(...wd)), lo = wd.indexOf(Math.min(...wd));
   put('chips', 'cal', tot > 20 ? chip(pct(wd[hi], tot), `logged on a ${names[hi]}, the busiest day`) + chip(pct(wd[4] + wd[5] + wd[6], tot), 'Friday to Sunday') + chip(pct(wd[lo], tot), `on a ${names[lo]}, the quietest`) : '');
