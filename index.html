@@ -45,6 +45,8 @@ try { var t = localStorage.getItem('ipaokay-theme'); if (t === 'light' || t === 
   --hm-empty:#f0f0f0;--hm1:#ffe78a;--hm2:#fcc93a;--hm3:#e79a00;--hm4:#a96300;--hm5:#5f3400;
   /* Above and below your own average. */
   --hi:209,138,0;--lo:88,112,150;
+  /* The map: land, land you have drunk from, and breweries from their worst score to their best. */
+  --map-land:#ececec;--map-seen:#d3d5d9;--mk1:#ffdf6b;--mk2:#f7bd2b;--mk3:#df9200;--mk4:#a05d00;--mk5:#552e00;
   --tooltip-bg:rgba(20,20,30,.94);--tooltip-fg:#fff;
   --surface-fade:rgba(255,255,255,0);--scrim:rgba(15,23,42,.42);
   --skel-a:#ececec;--skel-b:#f6f6f6;
@@ -63,6 +65,7 @@ try { var t = localStorage.getItem('ipaokay-theme'); if (t === 'light' || t === 
   --warn:#fde68a;--warn-soft:#352a0d;--warn-border:#6b5410;
   --hm-empty:#2a2a2a;--hm1:#4a3400;--hm2:#7d5600;--hm3:#b98000;--hm4:#e9ad1a;--hm5:#ffe56e;
   --hi:201,138,16;--lo:110,134,176;
+  --map-land:#242428;--map-seen:#3b3b42;--mk1:#7a5600;--mk2:#a06f00;--mk3:#c98c08;--mk4:#f0b92c;--mk5:#fff0a0;
   --tooltip-bg:rgba(245,245,250,.96);--tooltip-fg:#17171a;
   --surface-fade:rgba(26,26,28,0);--scrim:rgba(0,0,0,.62);
   --skel-a:#232327;--skel-b:#2e2e34;--chart-grid:#2b2b2f;--chart-tick:#8b8b93;
@@ -80,6 +83,7 @@ try { var t = localStorage.getItem('ipaokay-theme'); if (t === 'light' || t === 
   --warn:#fde68a;--warn-soft:#352a0d;--warn-border:#6b5410;
   --hm-empty:#2a2a2a;--hm1:#4a3400;--hm2:#7d5600;--hm3:#b98000;--hm4:#e9ad1a;--hm5:#ffe56e;
   --hi:201,138,16;--lo:110,134,176;
+  --map-land:#242428;--map-seen:#3b3b42;--mk1:#7a5600;--mk2:#a06f00;--mk3:#c98c08;--mk4:#f0b92c;--mk5:#fff0a0;
   --tooltip-bg:rgba(245,245,250,.96);--tooltip-fg:#17171a;
   --surface-fade:rgba(26,26,28,0);--scrim:rgba(0,0,0,.62);
   --skel-a:#232327;--skel-b:#2e2e34;--chart-grid:#2b2b2f;--chart-tick:#8b8b93;
@@ -118,7 +122,7 @@ a{color:inherit;text-decoration:none}
 .tab-btn.active{color:var(--text);font-weight:600;box-shadow:inset 0 -2px 0 var(--text)}
 .tab-btn:hover{color:var(--text)}
 .tab-btn:focus-visible,.type-btn:focus-visible{outline-offset:-2px}
-@media(min-width:1000px){.tab-strip .tab-btn .ms{display:none}}
+@media(min-width:701px){.tab-strip .tab-btn .ms{display:none}}
 .header-toolbar{display:flex;gap:6px;flex-shrink:0}
 .icon-btn{height:var(--ctl-h);min-width:32px;padding:0 8px;border:1px solid var(--border-strong);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--text-muted);font-size:11px;font-weight:600;transition:color .15s,border-color .15s,transform .12s}
 .icon-btn .ms{font-size:16px}
@@ -147,7 +151,8 @@ a{color:inherit;text-decoration:none}
 .type-btn.active{color:var(--text);font-weight:600;box-shadow:inset 0 -2px 0 var(--c,var(--text))}
 .type-btn.none{opacity:.45}
 .sw{display:inline-block;width:8px;height:8px;flex-shrink:0;background:var(--c,var(--text))}
-.last-updated{margin-left:auto;padding-left:8px;font-size:11px;color:var(--text-light);white-space:nowrap}
+.last-updated{margin-left:auto;padding:6px 0 6px 8px;border:0;background:none;font-size:11px;color:var(--text-light);white-space:nowrap;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}
+.last-updated:hover{color:var(--text)}
 .scope-chip{display:none;align-items:center;gap:6px;flex:1;min-width:0;height:40px;border:1px solid var(--border-strong);background:var(--surface);padding:0 10px;font-size:13px;text-align:left}
 .scope-chip b{font-weight:700;white-space:nowrap}
 .scope-chip span.f{color:var(--text-muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -422,6 +427,7 @@ img.small{scale:1.14}
 .search:focus-within{border-color:var(--text);outline:1px solid var(--text)}
 .search .ms{color:var(--text-light)}
 .more{overflow:hidden;border-bottom:1px solid var(--border);background:var(--bg)}
+.more-in .dlinks{grid-column:span 2;flex-wrap:nowrap}
 .more-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 18px;padding:16px 22px 18px;align-items:end}
 .f label,.f .fl{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px}
 .f .fl b{color:var(--text)}
@@ -439,6 +445,204 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
 .dual input+input::-webkit-slider-runnable-track{background:transparent}
 .dual input+input::-moz-range-track{background:transparent}
 .count-line{font-size:12px;color:var(--text-muted);padding:10px 22px 0}
+#bCount{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.count-acts{display:flex;gap:16px}
+/* What is switched on, and views saved for another day. */
+.tags,.views{display:flex;flex-wrap:wrap;gap:6px;padding:10px 22px 0}
+.tag,.view{display:inline-flex;align-items:center;min-height:28px;border:1px solid var(--border-strong);background:var(--surface);font-size:11.5px;font-weight:600}
+.tag{gap:7px;padding:0 6px 0 10px}
+.tag:hover,.view:hover{border-color:var(--text)}
+.tag .ms{font-size:14px;color:var(--text-light)}
+.views{align-items:center;padding:12px 22px;border-bottom:1px solid var(--border)}
+.views .lbl{font-size:11px;color:var(--text-light);margin-right:4px}
+.view button{border:0;background:none;font-size:inherit;font-weight:inherit;min-height:26px;color:var(--text-muted)}
+.view button:first-child{padding:0 4px 0 10px;text-align:left}
+.view button:last-child{padding:0 7px 0 3px;display:flex;align-items:center}
+.view button:hover{color:var(--text)}
+.view .ms{font-size:13px;color:var(--text-light)}
+.view.on{border-color:var(--text);box-shadow:inset 0 -2px 0 var(--text)}
+.view.on button:first-child{color:var(--text)}
+.naming{overflow:hidden;border-bottom:1px solid var(--border);background:var(--bg)}
+.naming .tools{border:0}
+.naming small{flex-basis:100%;font-size:11px;color:var(--text-light)}
+.btn.dark{background:var(--text);border-color:var(--text);color:var(--surface)}
+.btn.small{min-height:28px;font-size:11px;padding:0 10px}
+.view-bar{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px}
+.view-bar .chart-ctl{background:var(--surface)}
+.view-bar .chart-ctl button{height:34px;padding:0 14px;font-size:12px}
+
+/* ── COMPARE ── */
+.cmp-pick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.pick{position:relative}
+.pick .field{height:40px;gap:9px}
+.pick .field .sw{width:10px;height:10px}
+.pick .a .sw{--c:var(--a)}.pick .b .sw{--c:var(--b)}
+.pick input{font-weight:600}
+.pick ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow:auto;background:var(--surface);border:1px solid var(--border-strong);box-shadow:var(--shadow-callout);list-style:none;overscroll-behavior:contain;animation:fadeIn .14s}
+.pick li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.pick li small{font-size:11px;font-weight:500;color:var(--text-light);text-align:right;flex-shrink:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick li[aria-selected=true],.pick li:not(.none):hover{background:var(--bg)}
+.pick li.none{font-weight:500;color:var(--text-muted);cursor:default}
+.cmp{overflow:visible}
+.cmp-scope:empty{display:none}.cmp-scope{margin-top:10px}
+.cmp-figs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+.cmp-fig{border-top:4px solid var(--a);padding-top:4px}
+.cmp-fig.b{border-color:var(--b);text-align:right}
+.cmp-fig>span{font-size:12px;color:var(--text-muted)}
+.cmp-say{font-size:16px;font-weight:600;line-height:1.5;margin:22px 0 14px;max-width:70ch}
+.cmp-say b{font-weight:800}
+.tape-row{display:grid;grid-template-columns:78px minmax(0,1fr) 128px minmax(0,1fr) 78px;gap:12px;align-items:center;min-height:36px;border-top:1px solid var(--border);font-size:12px}
+.tape-row .tl{text-align:center;color:var(--text-muted);font-weight:500}
+.tape-row b{font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tape-row b.win{font-weight:800;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:4px;text-underline-offset:3px}
+.tape-row .vb{text-align:right}
+.tape-row .ba,.tape-row .bb{height:8px;display:flex}
+.tape-row .ba{justify-content:flex-end}
+.tape-row i{display:block;height:100%;background:var(--a);transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.tape-row .bb i{background:var(--b)}
+.tape.grow-wait i{width:0!important}
+.pyr{margin-top:14px}
+.pyr-row{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:8px;align-items:center;min-height:19px}
+.pyr-row>span{text-align:center;font-size:10.5px;color:var(--chart-tick);font-variant-numeric:tabular-nums}
+.pyr-row .sa,.pyr-row .sb{display:flex;align-items:center;gap:2px;min-height:17px}
+.pyr-row .sa{flex-direction:row-reverse}
+.pyr-row i{display:block;height:13px;background:var(--a)}
+.pyr-row .sb i{background:var(--b)}
+.pyr-row small{font-size:10.5px;color:var(--text-muted);padding:0 5px}
+.pyr .u{width:13px;height:13px;flex:none;border:0;padding:0;background:var(--a);position:relative}
+.pyr .sb .u{background:var(--b)}
+.pyr .u::after{content:'';position:absolute;inset:-3px -1px}
+.pyr .u:hover{outline:2px solid var(--text);outline-offset:1px}
+.pyr.grow-wait .u,.pyr.grow-wait i{visibility:hidden}
+.pyr.grow .u{animation:pop .32s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--at,0ms)}
+.pyr.grow i{animation:growX .7s cubic-bezier(.2,.7,.3,1) both;transform-origin:left}
+.pyr.grow .sa i{transform-origin:right}
+.common{margin-top:14px}
+.common-row{display:grid;grid-template-columns:200px minmax(0,1fr) 84px;gap:14px;align-items:center;min-height:38px;border-top:1px solid var(--border)}
+.common-row .nm{font-size:12.5px;font-weight:600;display:flex;gap:8px;min-width:0}
+.common-row .nm .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.common-row .nm small{margin-left:auto;font-size:11px;font-weight:500;color:var(--text-light);white-space:nowrap}
+.common-row .tr{position:relative;height:16px}
+.common-row .tr::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--border-strong);opacity:.6}
+.common-row .tr i{position:absolute;top:6px;height:4px;background:var(--border-strong);transition:left .6s,width .6s}
+.common-row .tr b{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;background:var(--a);box-shadow:0 0 0 2px var(--surface);transition:left .6s cubic-bezier(.2,.7,.3,1)}
+.common-row .tr b.b{background:var(--b)}
+.gallery.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two.cmp .section-header{margin-top:12px}
+
+/* ── MAP ── */
+.map-card{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;padding:0}
+.map-main{padding:20px 0 18px 22px;min-width:0}
+.map-side{border-left:1px solid var(--border);margin-left:22px;padding:20px 22px;max-height:790px;overflow:auto;scrollbar-width:thin}
+.map-box{position:relative;height:640px;margin-top:14px;overflow:hidden}
+.map-box canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.map-box canvas.dragging{cursor:grabbing!important}
+.map-zoom{position:absolute;right:0;bottom:0;display:flex;flex-direction:column}
+.map-zoom .icon-btn{background:var(--surface);width:36px;height:36px}
+.map-zoom .icon-btn+.icon-btn{border-top:0}
+.map-wait{min-height:400px;display:flex;align-items:center;justify-content:center;color:var(--text-muted)}
+#mapKey{flex-wrap:wrap;gap:8px 22px}
+#mapKey>span{display:inline-flex;align-items:center;gap:7px}
+.map-note{color:var(--text-light)}
+.map-list{margin:12px 0}
+.map-list button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;padding:7px 0 9px;border:0;background:none;text-align:left;font-size:12.5px}
+.map-list button::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:3px;background:var(--text);transform:scaleX(var(--s));transform-origin:left;opacity:.85}
+.map-list .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-list small{grid-row:2;font-size:11px;color:var(--text-light)}
+.map-list b{grid-row:1/3;grid-column:2;align-self:center;font-variant-numeric:tabular-nums}
+.map-list button:hover .t{text-decoration:underline;text-underline-offset:3px}
+.map-one h3{font-size:18px;font-weight:700;letter-spacing:-.3px;line-height:1.25;margin-top:14px}
+.map-back{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text-muted);text-decoration:none}
+.map-back .ms{font-size:15px}
+.map-nums{display:flex;gap:26px;margin-top:14px;font-size:11.5px;color:var(--text-muted)}
+.map-nums b{display:block;font-family:var(--f-fig);font-size:28px;font-weight:var(--w-fig-xl);letter-spacing:-1px;color:var(--text);line-height:1.15}
+.map-one .dlinks{margin:16px 0}
+.map-one .gallery{gap:8px}
+.map-one .gsub,.map-one .gscore{font-size:11px}
+.map-one .gname{font-size:11px}
+.map-one .gmeta{padding:6px 7px}
+
+/* ── NOTICE, LOG ── */
+.notice{display:flex;gap:14px;padding:18px 22px;margin-bottom:20px;border:1px solid var(--warn-border);background:var(--warn-soft);color:var(--warn)}
+.notice h2{font-size:14px;font-weight:700}
+.notice p{font-size:12.5px;line-height:1.55;margin-top:5px;max-width:86ch}
+.notice .dlinks{margin-top:12px}
+.notice .btn{color:var(--text)}
+.notice .btn.dark{color:var(--surface)}
+.log .check{margin:0 -22px}
+.log section+section{border-top:6px solid var(--bg);padding-top:4px}
+.log section:first-child{margin-top:-10px}
+.log h4{padding:12px 22px 10px;font-size:13px;font-weight:700}
+.log h4 small{font-weight:500;color:var(--text-light);margin-left:8px;font-size:11px}
+.log .check ul{columns:1}
+.log li small{display:block;margin:2px 0 0;line-height:1.7;overflow-wrap:anywhere}
+.log li small .old{text-decoration:line-through;text-decoration-color:var(--text-light)}
+.log li small b{color:var(--text);font-weight:600}
+.log li small .ms{font-size:12px;margin:0 5px;vertical-align:-2px}
+#qSite li small{display:block;margin:1px 0 0}
+#qSite li small b{color:var(--text)}
+#qSite details:first-child summary,#qCheck details:first-child summary{border-top:0}
+.list-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 22px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-left:10px;padding:4px 0}
+.toast.on.has-act{pointer-events:auto}
+
+/* ── YEAR IN REVIEW ── the page around the pictures; review.js draws the pictures. */
+.rv-wait{padding:60px 20px;text-align:center;font-size:13px;color:var(--text-muted)}
+.rv-shelf{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:20px;scrollbar-width:thin}
+.rv-year{flex:0 0 62px;display:flex;flex-direction:column;gap:7px;align-items:center;padding:8px 0 9px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:12px;font-weight:600}
+.rv-year:hover{color:var(--text)}
+.rv-year i{display:flex;align-items:flex-end;width:24px;height:36px}
+.rv-year b{display:block;width:100%;background:var(--rest);transition:background .2s}
+.rv-year.active{color:var(--text);border-color:var(--text)}
+.rv-year.active b{background:var(--yellow);box-shadow:inset 0 0 0 1px var(--text)}
+.rv-every{flex-basis:92px}.rv-every i{width:60px;gap:2px}.rv-every b{flex:1;width:auto}
+.rv-hero{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin-bottom:34px}
+.rv-poster,.rv-thumb{outline:1px solid var(--border);display:block;width:100%;padding:0;border:0;background:none;position:relative;overflow:hidden}
+.rv-poster canvas,.rv-thumb canvas{display:block;width:100%;height:auto}
+.rv-go{position:absolute;right:0;bottom:0;width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:#FFEE58;color:#121214}
+.rv-go .ms{font-size:28px}
+.rv-head{font-family:var(--f-fig);font-size:38px;font-weight:400;letter-spacing:-1.2px;line-height:1.12;margin:8px 0 12px;max-width:18ch}
+.rv-p{font-size:14px;line-height:1.6;color:var(--text-muted);max-width:56ch}
+.rv-acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 26px}
+.rv-main{padding:13px 24px;border:0;background:var(--text);color:var(--surface);font-size:14px;font-weight:700}
+.rv-save{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:18px;border-top:1px solid var(--border)}
+.rv-save .lbl{flex:0 0 100%}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 14px}
+.rv-card{min-width:0}
+.rv-card figcaption{min-height:36px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 0;font-size:12px;font-weight:600}
+.rv-card figcaption button{border:0;background:none;color:var(--text-muted);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.rv-card figcaption button:hover{color:var(--text)}
+.rv-play{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:#121214;transition:background .35s;animation:rvIn .28s cubic-bezier(.2,.7,.3,1);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rv-play.closing{animation:rvAway .18s ease-in both;pointer-events:none}
+@keyframes rvIn{from{opacity:0;transform:scale(1.03)}}
+@keyframes rvAway{to{opacity:0;transform:scale(.98)}}
+.rv-stage{position:relative;width:min(100vw,calc(100dvh * 9 / 16));aspect-ratio:9/16;color:#fff}
+.rv-play[data-ink=dark] .rv-stage{color:#121214}
+.rv-canvas{display:block;width:100%;height:100%;cursor:pointer}
+.rv-segs{position:absolute;left:4%;right:4%;top:max(14px,1.6%);display:flex;gap:4px;pointer-events:none}
+.rv-segs i{flex:1;height:3px;position:relative;overflow:hidden}
+.rv-segs i::before{content:'';position:absolute;inset:0;background:currentColor;opacity:.28}
+.rv-segs b{position:absolute;inset:0;background:currentColor;transform:scaleX(0);transform-origin:left}
+.rv-x{position:absolute;right:2.5%;top:max(28px,3%);width:44px;height:44px;border:0;background:none;color:inherit;display:flex;align-items:center;justify-content:center}
+.rv-x .ms{font-size:26px}
+.rv-bar{position:absolute;left:4%;right:4%;bottom:max(18px,2.4%);display:flex;gap:6px;align-items:center}
+.rv-gap{flex:1}
+.rv-btn{height:44px;min-width:44px;padding:0 12px;border:1px solid currentColor;background:none;color:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.rv-btn .ms{font-size:22px}
+.rv-play :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+/* The card on the Summary in December and January. Ink, because it is not one of the page's
+   own cards: it arrives, and it goes. */
+.rv-nudge{display:grid;grid-template-columns:168px minmax(0,1fr);gap:26px;align-items:center;background:#121214;color:#f7f7f7;margin-bottom:18px;padding-right:26px;box-shadow:var(--shadow-callout);animation:rise .6s cubic-bezier(.2,.7,.3,1) both}
+[data-theme=dark] .rv-nudge{outline:1px solid var(--border-strong)}
+.rv-nudge-art{padding:0;border:0;background:none;border-right:3px solid #FFEE58}
+.rv-nudge-art canvas{display:block;width:100%;height:auto}
+.rv-nudge .lbl{color:#FFEE58}
+.rv-nudge-t{font-family:var(--f-fig);font-size:28px;font-weight:400;letter-spacing:-.8px;line-height:1.15;margin:6px 0 8px}
+.rv-nudge .rv-p{color:#c9c9ce;text-wrap:pretty}
+.rv-nudge-body{padding:18px 0}
+.rv-nudge .rv-acts{margin:16px 0 0}
+.rv-nudge .rv-main{background:#FFEE58;color:#121214;padding:11px 20px;font-size:13px}
+.rv-nudge .rv-no{border:1px solid #55555d;background:none;padding:0 16px;font-size:13px;font-weight:600;min-height:40px}
 
 /* ── SIDE PANEL ── where a beer opens on a computer. It sits under the header and over the page. */
 .side{position:fixed;right:0;bottom:0;top:90px;width:clamp(350px,34vw,440px);z-index:90;background:var(--surface);border-left:1px solid var(--border-strong);box-shadow:var(--shadow-callout);display:flex;flex-direction:column}
@@ -567,8 +771,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
   .scope-chip{display:flex}
   .icon-btn{height:40px;min-width:40px}
   .tab-strip-wrap{order:3;flex-basis:100%;margin:0 calc(-1*var(--page-pad));border-top:1px solid var(--border)}
-  .tab-strip{padding:2px 6px 0;justify-content:space-between}
-  .tab-btn{flex:1 0 auto;flex-direction:column;justify-content:center;gap:3px;padding:6px 8px 7px;font-size:10.5px;line-height:1.2}
+  .tab-strip{padding:2px 5px 0;gap:0;justify-content:space-between}
+  .tab-btn{flex:1 0 auto;flex-direction:column;justify-content:center;gap:3px;padding:6px 4px 7px;font-size:10.5px;letter-spacing:-.1px;line-height:1.2}
   .tab-btn .ms{font-size:21px}
   .tab-btn.active{box-shadow:none}
   .tab-btn.active .ms{font-variation-settings:'FILL' 1,'wght' 500}
@@ -594,6 +798,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
   .lrow{min-height:60px;padding-top:8px;padding-bottom:8px}
   .acc-in{padding:14px 16px 16px}
   .tools,.more-in{padding-left:16px;padding-right:16px}
+  .more-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.more-in .seg{display:flex}.more-in .seg button{flex:1;padding-left:4px;padding-right:4px}
   .count-line{padding-left:16px}
   .field{height:40px;font-size:16px}
   .search input{font-size:16px}
@@ -625,6 +830,53 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
   .check p,.check ul{padding-left:16px;padding-right:16px;columns:1}
   .day-panel h4{padding-left:16px}
 }
+@media(max-width:1000px){
+  .map-card{grid-template-columns:minmax(0,1fr)}
+  .map-main{padding-right:22px}
+  .map-side{border-left:0;border-top:1px solid var(--border);margin:0;max-height:none;overflow:visible}
+  .map-one .gallery{max-width:460px}
+}
+@media(max-width:700px){
+  .tags,.views{padding-left:16px;padding-right:16px}
+  .tag{min-height:34px}
+  .view button{min-height:34px}
+  .view button:last-child{padding:0 11px 0 7px}
+  .view-bar .chart-ctl{flex:1}
+  .view-bar .chart-ctl button{flex:1;justify-content:center;height:40px;padding:0 8px}
+  .map-card{padding:0}
+  .map-main{padding:16px 16px 14px}
+  .map-side{padding:16px}
+  .map-box{height:480px;margin-left:-16px;margin-right:-16px}
+  .map-zoom{right:12px;bottom:0}
+  .map-zoom .icon-btn{width:42px;height:42px}
+  #mapViews{width:100%}#mapViews button{flex:1;justify-content:center}
+  .map-list button{padding:10px 0 12px}
+  .cmp-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .cmp-pick [data-swap]{display:none}
+  .pick .field{height:44px;font-size:15px}.pick .field>.ms{display:none}
+  .pick ul{width:calc(200% + 8px)}
+  .pick#brewB ul,.pick#styleB ul{left:auto;right:0}
+  .cmp-say{font-size:15px}
+  .tape-row{position:relative;grid-template-columns:1fr 1fr;gap:5px 4px;padding:10px 0 12px}
+  .tape-row .tl{position:absolute;left:0;right:0;top:11px}
+  .tape-row .vb{grid-area:1/2}.tape-row .ba{grid-area:2/1}.tape-row .bb{grid-area:2/2}
+  .pyr-row{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:5px}
+  .pyr-row small{padding:0 2px;font-size:10px}
+  .common-row{grid-template-columns:112px minmax(0,1fr) 58px;gap:10px;min-height:44px}
+  .common-row .nm{flex-direction:column;gap:0;font-size:12px}.common-row .nm small{margin:0}
+  .log .check{margin:0 -16px}.log h4{padding-left:16px}.log h4 small{display:block;margin:0}
+  .list-foot{padding-left:16px;padding-right:16px}
+  .notice{padding:16px}
+  .rv-nudge{grid-template-columns:104px minmax(0,1fr);gap:16px;padding-right:16px;align-items:start}
+  .rv-nudge-t{font-size:22px}
+  .rv-nudge .rv-main,.rv-nudge .rv-no{min-height:44px;width:100%}
+  .rv-hero{grid-template-columns:1fr;gap:20px}
+  .rv-poster{max-width:300px;margin:0 auto}
+  .rv-head{font-size:30px}
+  .rv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+  .rv-main{width:100%}
+  .rv-card figcaption button{min-height:44px}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -648,7 +900,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
       <div class="year-bar" id="yearBar"></div>
       <span class="scope-sep" id="scopeSep"></span>
       <div class="type-bar" id="typeBar" role="group" aria-label="Style"></div>
-      <span class="last-updated" id="lastUpdated"></span>
+      <button class="last-updated" id="lastUpdated" data-tip="What changed"></button>
     </div>
   </div>
 </header>
@@ -656,12 +908,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
 <main class="main">
   <div class="skel" aria-hidden="true"><div></div><div></div></div>
   <div class="card empty" id="empty" hidden></div>
+  <div class="notice" id="held" role="status" hidden></div>
   <section class="tab-content" id="tab-summary" aria-label="Summary"></section>
   <section class="tab-content" id="tab-charts" aria-label="Charts"></section>
   <section class="tab-content" id="tab-queue" aria-label="Queue"></section>
   <section class="tab-content" id="tab-beers" aria-label="Beers"></section>
   <section class="tab-content" id="tab-breweries" aria-label="Breweries"></section>
   <section class="tab-content" id="tab-styles" aria-label="Styles"></section>
+  <section class="tab-content" id="tab-review" aria-label="Year in review"></section>
 </main>
 
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -670,6 +924,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
 <aside class="side" id="side" role="dialog" aria-labelledby="beerModalTitle" hidden></aside>
 <div class="modal-back" id="beerModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="beerModalTitle"></div></div>
 <div class="modal-back" id="chartModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle"></div></div>
+<div class="modal-back" id="logModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="logTitle"></div></div>
 <!-- The wave that carries a change of theme. -->
 <div class="pour-wave" id="wave" aria-hidden="true"><svg viewBox="0 0 400 1000" preserveAspectRatio="none">
   <defs><linearGradient id="beer" gradientUnits="userSpaceOnUse" x1="30" x2="320"><stop offset="0" stop-color="#a35f00"/><stop offset=".5" stop-color="#e09a08"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs>
@@ -754,27 +1009,68 @@ const isCountry = c => c && !c.startsWith('UK');
 const STATE_KEY = 'ipaokayDashState_v2';
 const TABS = [
   { k: 'summary', n: 'Summary', i: 'home' }, { k: 'charts', n: 'Charts', i: 'bar_chart' }, { k: 'queue', n: 'Queue', i: 'pending_actions' },
-  { k: 'beers', n: 'Beers', i: 'sports_bar' }, { k: 'breweries', n: 'Breweries', i: 'factory' }, { k: 'styles', n: 'Styles', i: 'category' },
+  { k: 'beers', n: 'Beers', i: 'sports_bar' }, { k: 'breweries', n: 'Breweries', i: 'factory' }, { k: 'styles', n: 'Styles', i: 'category' }, { k: 'review', n: 'Review', i: 'auto_stories' },
 ];
-const BEERS0 = { q: '', sort: 'newest', brew: '', tag: '', photo: '', content: '', lo: 0, hi: 100, abv: null, page: 0 };
+const AMAX = 15;              // the strength slider's right-hand end, which means “and stronger”
+/* styles holds 'f:IPA' for a whole family and 't:Hazy IPA' for one style; lands are countries; brews are ids. */
+const BEERS0 = { q: '', sort: 'newest', styles: [], lands: [], brews: [], photo: '', content: '', aLo: 0, aHi: AMAX, lo: 0, hi: 100, page: 0 };
 const BREWS0 = { q: '', sort: 'n', dir: -1, min: 1, avg: 0, page: 0 };
 const STYLES0 = { q: '', sort: 'avg', min: 1, avg: 0 };
+let D = null;                 // { beers, brewBy, years, days, importDay, avg, yearAvg, syncedAt, site, log, held }
 const st = {
   tab: 'summary', period: 'all', fam: 'all',
-  ui: { cal: 'n', range: 'score', view: 'list', size: 20, more: false },
+  ui: { cal: 'n', range: 'score', view: 'list', size: 20, more: false, bv: 'list', sv: 'list' },
   beers: { ...BEERS0 }, brews: { ...BREWS0 }, styles: { ...STYLES0 },
+  cmp: { brew: ['', ''], style: ['', ''] }, review: { y: '', fmt: 'post' },
 };
 try {
   const s = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
   if (s) for (const k in st) { if (s[k] == null) continue; if (typeof st[k] === 'object') Object.assign(st[k], s[k]); else st[k] = s[k]; }
   else { const old = JSON.parse(localStorage.getItem('ipaokayDashState_v1') || 'null')?.tab; if (old) st.tab = old === 'overview' ? 'summary' : old; }
 } catch (e) {}
-if (TABS.some(t => t.k === location.hash.slice(1))) st.tab = location.hash.slice(1);
-if (!TABS.some(t => t.k === st.tab)) st.tab = 'summary';
-const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) {} address(); };
+
+/* ═══ ADDRESSES ═══ The address bar always says what is on screen, so a view can be sent to
+   somebody by copying it: #beer/<id>, #beers?style=…&from=Scotland&abv=6-, #breweries?v=map.
+   An address with a question mark sets the whole view; without one, only the tab is chosen
+   and the rest stays as this browser left it. */
+const between2 = (lo, hi, min, max) => lo > min || hi < max ? `${lo > min ? lo : ''}-${hi < max ? hi : ''}` : '';
+function beersQuery(f = st.beers) {
+  const q = new URLSearchParams(), put = (k, v) => { if (v) q.set(k, v); };
+  put('q', f.q.trim()); put('style', f.styles.join('|')); put('from', f.lands.join('|')); put('brewery', f.brews.join('|'));
+  put('abv', between2(f.aLo, f.aHi, 0, AMAX)); put('score', between2(f.lo, f.hi, 0, 100)); put('status', f.content); put('photo', f.photo);
+  return q;
+}
+function hashNow() {
+  if (onBeer) return '#beer/' + onBeer;
+  const t = st.tab, q = t === 'beers' ? beersQuery() : new URLSearchParams();
+  if (t === 'beers' && st.beers.sort !== 'newest') q.set('sort', st.beers.sort);
+  if (t === 'beers' && st.ui.view !== 'list') q.set('view', st.ui.view);
+  if (t === 'breweries' && openBrew) q.set('id', openBrew);
+  for (const [tab, ui, k] of [['breweries', 'bv', 'brew'], ['styles', 'sv', 'style']]) if (t === tab && st.ui[ui] !== 'list') { q.set('v', st.ui[ui]); if (st.ui[ui] === 'compare') st.cmp[k].forEach((x, i) => { if (x) q.set('ab'[i], x); }); }
+  if (t === 'review') { if (st.review.y) q.set('y', st.review.y); } else { if (st.period !== 'all' && t !== 'queue') q.set('when', st.period); if (st.fam !== 'all') q.set('group', st.fam); }
+  const s = q.toString().replace(/%7C/g, '|').replace(/%3A/g, ':').replace(/%2C/g, ','); return '#' + t + (s ? '?' + s : '');
+}
+let onBeer = '', openBrew = '';   // the beer in the panel or window, and the brewery a link points at, while its row is the one being read
+function address() { if (!D) return; const h = hashNow(); if (h !== location.hash) try { history.replaceState(null, '', h); } catch (e) {} }
+const list_ = v => v ? v.split('|').filter(Boolean) : [];
+const range_ = (v, lo, hi) => { const m = /^([\d.]*)-([\d.]*)$/.exec(v || ''); if (!m) return [lo, hi]; const a = m[1] === '' ? lo : Math.max(lo, Math.min(hi, +m[1] || 0)), b = m[2] === '' ? hi : Math.max(lo, Math.min(hi, +m[2] || 0)); return a <= b ? [a, b] : [b, a]; };
+function beersFrom(q) { const [aLo, aHi] = range_(q.get('abv'), 0, AMAX), [lo, hi] = range_(q.get('score'), 0, 100); return { ...BEERS0, q: q.get('q') || '', styles: list_(q.get('style')), lands: list_(q.get('from')), brews: list_(q.get('brewery')), aLo, aHi, lo, hi, content: q.get('status') || '', photo: q.get('photo') || '', sort: q.get('sort') || 'newest' }; }
+/* Reads an address into the state. Says which beer or brewery to open once the page is up. */
+function readAddress(hash = location.hash) {
+  const one = /^#beer\/([\w-]+)$/.exec(hash); if (one) return { beer: one[1] };
+  const [t, s] = hash.slice(1).split('?'); if (!TABS.some(x => x.k === t)) return {};
+  st.tab = t; if (s == null) return {};
+  const q = new URLSearchParams(s), v = q.get('v');
+  if (t === 'review') { st.review.y = q.get('y') || ''; return {}; }
+  st.period = q.get('when') || 'all'; st.fam = GROUPS.some(g => g.k === q.get('group')) ? q.get('group') : 'all';
+  if (t === 'beers') { st.beers = beersFrom(q); st.ui.view = q.get('view') === 'gallery' ? 'gallery' : 'list'; }
+  if (t === 'breweries') { st.ui.bv = ['map', 'compare'].includes(v) ? v : 'list'; if (v === 'compare') st.cmp.brew = [q.get('a') || '', q.get('b') || '']; else if (q.get('id')) return { brewery: q.get('id') }; }
+  if (t === 'styles') { st.ui.sv = v === 'compare' ? v : 'list'; if (v === 'compare') st.cmp.style = [q.get('a') || '', q.get('b') || '']; }
+  return {};
+}
 
 /* ═══ DATA ═══ */
-let D = null;                 // { beers, brewBy, years, days, importDay, avg, yearAvg, syncedAt }
 let freshIds = new Set();     // what the last sync brought in
 function prepare(raw) {
   const brewBy = new Map((raw.breweries || []).map(b => [b.id, b]));
@@ -789,7 +1085,7 @@ function prepare(raw) {
       done: content === 'Posted' || content === 'Scheduled',
       fam: b.brewTagFamily || 'Other', g: groupOf(b.brewTagFamily || 'Other'), tag: b.brewTag || 'No style',
       score: Number.isFinite(b.rating) ? b.rating : null, abvp: Number.isFinite(b.abv) ? Math.round(b.abv * 1000) / 10 : null,
-      brews, brew: brews.map(x => x.name).join(' & '), img: b.imageCached ? '/img/' + b.id : null,
+      brews, brew: brews.map(x => x.name).join(' & '), lands: [...new Set(brews.map(x => COUNTRY(x.location)).filter(Boolean))], img: b.imageCached ? '/img/' + b.id : null,
     };
   }).filter(b => Number.isFinite(b.t)).sort((a, b) => b.t - a.t);
   const days = groupBy(beers, b => b.day);
@@ -802,8 +1098,40 @@ function prepare(raw) {
   const seen = new Set();
   for (const b of [...beers].reverse()) { b.adj = b.score == null ? null : b.score - yearAvg[b.y]; b.firsts = b.brews.filter(x => !seen.has(x.id)).length; b.newBrew = b.firsts > 0; b.brews.forEach(x => seen.add(x.id)); }
   const scores = beers.filter(b => b.score != null).map(b => b.score);
-  return { beers, byId: new Map(beers.map(b => [b.id, b])), brewBy, years, days, importDay, yearAvg, avg: mean(scores), sorted: [...scores].sort(asc), syncedAt: raw.lastSyncedAt };
+  return { beers, byId: new Map(beers.map(b => [b.id, b])), brewBy, years, days, importDay, yearAvg, avg: mean(scores), sorted: [...scores].sort(asc), syncedAt: raw.lastSyncedAt, site: raw.site || null, log: raw.log || [], held: raw.held || null };
 }
+
+/* ═══ NOTION AGAINST THE WEBSITE ═══ Which page belongs to which beer: the Notion id the
+   website keeps, then the page number in a scheduled link, then the last part of the
+   address, then a name only one of each has. Worked out once for each load. */
+const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const lastPart = u => { const m = String(u || '').split(/[?#]/)[0].split('/').filter(Boolean); return m.length > 2 ? m.at(-1).toLowerCase() : ''; };
+const ukDay = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+function againstSite() {
+  if (!D?.site?.posts?.length) return null; if (D.match) return D.match;
+  const posts = D.site.posts, page = new Map(), taken = new Set(), byNo = new Map(posts.map(p => [String(p.id), p])), bySlug = new Map(posts.map(p => [p.slug, p])), byNotion = new Map(posts.filter(p => p.notionId).map(p => [p.notionId, p]));
+  const give = (b, p) => { if (p && !page.has(b)) { page.set(b, p); taken.add(p); } };
+  const link = b => String(b.beerLink || ''), no = b => /[?&]p=(\d+)/.exec(link(b))?.[1];
+  D.beers.forEach(b => give(b, byNotion.get(b.id.replace(/-/g, '').toLowerCase())));
+  D.beers.forEach(b => give(b, no(b) ? byNo.get(no(b)) : /ipaokay/i.test(link(b)) ? bySlug.get(lastPart(link(b))) : null));
+  /* By name last, and only when the score or the strength agrees too: there are five beers
+     called Pale Ale. These are the ones whose link in Notion is missing or leads nowhere. */
+  const low = (a, b) => a == null || b == null ? false : Math.abs(a - b) >= .05, agree = (b, p) => p.score != null && p.score === b.score || p.abv != null && b.abvp != null && !low(p.abv, b.abvp), named = new Set();
+  const names = groupBy(D.beers.filter(b => !page.has(b)), b => plain(b.name)), titles = groupBy(posts.filter(p => !taken.has(p)), p => plain(p.title));
+  names.forEach((l, k) => { if (k && l.length === 1 && titles.get(k)?.length === 1 && agree(l[0], titles.get(k)[0])) { give(l[0], titles.get(k)[0]); named.add(l[0]); } });
+  const both = [...page].map(([b, p]) => ({ b, p })), sharing = groupBy(both, x => x.p.id);
+  const twin = p => { const k = plain(p.title); return both.find(x => plain(x.b.name) === k && (p.score == null || x.p.score === p.score) && !low(p.abv, x.p.abv)); };
+  const loose = posts.filter(p => !taken.has(p));
+  return D.match = { page, checkedAt: D.site.checkedAt, error: D.site.error, posts: posts.length,
+    live: both.filter(x => !x.b.isPosted), gone: D.beers.filter(b => b.isPosted && !page.has(b)).map(b => ({ b })),
+    twice: loose.filter(twin).map(p => ({ p, b: twin(p).b, other: twin(p).p })), lost: loose.filter(p => !twin(p)).map(p => ({ p })),
+    link: both.filter(x => x.b.isPosted && (named.has(x.b) || !link(x.b))), shared: [...sharing.values()].filter(l => l.length > 1).flat(),
+    score: both.filter(x => x.p.score != null && x.b.score != null && x.p.score !== x.b.score), abv: both.filter(x => low(x.p.abv, x.b.abvp)),
+    day: both.filter(x => x.b.isPosted && x.p.date && (!x.b.postedT || Math.abs(new Date(ukDay(x.b.postedT)) - new Date(ukDay(x.p.date))) > 1.5 * DAY)), name: both.filter(x => plain(x.b.name) !== plain(x.p.title)) };
+}
+/* The same name from the same brewery, more than once. A second can is not always a mistake,
+   so these are only pointed out. */
+const twins = l => [...groupBy(l.filter(b => plain(b.name)), b => plain(b.name) + '|' + [...(b.breweryIds || [])].sort().join()).values()].filter(x => x.length > 1).sort((a, b) => a[0].name.localeCompare(b[0].name));
 const scoresOf = l => l.filter(b => b.score != null).map(b => b.score);
 const avgOf = l => mean(scoresOf(l));
 /* The period every tab but the queue reads from, and the one to hold it against. */
@@ -1058,9 +1386,20 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { cons
 const scoreBar = s => s == null ? '<span class="score"><b>n/a</b></span>' : `<span class="score"><i style="--s:${s / 100}"></i><b>${s}</b></span>`;
 const abvText = b => b.abvp == null ? 'No ABV' : b.abvp.toFixed(1) + '%';
 
+/* ═══ SHARING ═══ the phone's own share sheet where there is one, a copied link elsewhere. */
+const touch = matchMedia('(pointer:coarse)');
+async function share(title, hash = hashNow()) {
+  const url = location.href.split('#')[0] + hash;
+  if (touch.matches && navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Link copied.'); } catch (e) { toast('This is the link: ' + url); }
+}
+/* Files that only one part of the page needs are fetched the first time it is opened. */
+const fetched = {};
+const need = src => fetched[src] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok(); s.onerror = () => { delete fetched[src]; s.remove(); no(new Error('That part of the page could not be loaded. Check your connection.')); }; document.head.append(s); });
+
 /* ═══ SUMMARY ═══ */
 const LAYOUT = {};
-LAYOUT.summary = () => `<div class="stagger">
+LAYOUT.summary = () => `<div class="rv-nudge" id="nudge" hidden></div><div class="stagger">
   <article class="card hero"><div class="hero-fig"><div class="lbl" id="h1Lbl"></div><div class="sum-big" id="h1Big"></div><div class="hero-sub" id="h1Sub"></div><div class="delta" id="h1Delta"></div></div>
     <div class="hero-chart"><div class="chart-head"><p class="chart-sub" data-sub="cLogged"></p>${expandBtn('cLogged')}</div><div class="chart-key" data-key="cLogged"></div><div class="chart-wrap" id="cLogged"></div></div>
     <div class="chart-chips" data-chips="cLogged"></div><p class="chart-verdict" data-verdict="cLogged"></p></article>
@@ -1089,6 +1428,7 @@ const deltaHtml = (now, was, words, dp = 0) => {
 };
 
 function renderSummary() {
+  nudge();
   const p = period(), S = scoped(), fam = D.beers.filter(inFam), words = famWords();
   /* Beers logged */
   const focusYear = p.year || D.years.at(-1), roll = p.k === '12m';
@@ -1223,7 +1563,7 @@ ${chartCard('cAbv', 'Does strength buy a better score?', { tall: true })}
 ${section('How it has changed', 'What is in the glass, and where it comes from.')}
 ${chartCard('cMix', 'The mix of styles over time')}
 ${chartCard('cStrength', 'How strong they are')}
-${chartCard('places', 'Where they come from', { body: '<div class="range-rows" id="places"></div>' })}`;
+${chartCard('places', 'Where they come from', { ctl: `<button class="btn small" id="toMap">${ms('map')}See the map</button>`, body: '<div class="range-rows" id="places"></div>' })}`;
 
 const calLevel = (n, s) => st.ui.cal === 'n' ? (n >= 8 ? 5 : n >= 5 ? 4 : n >= 3 ? 3 : n) : s == null ? 0 : s >= 90 ? 5 : s >= 80 ? 4 : s >= 70 ? 3 : s >= 60 ? 2 : 1;
 function renderCal(S) {
@@ -1386,9 +1726,9 @@ function renderStrength(S) {
 function renderPlaces(S) {
   const m = groupBy(S.flatMap(b => b.brews.slice(0, 1).map(x => ({ c: COUNTRY(x.location), b }))), x => x.c || 'Not placed'), un = m.get('Not placed')?.length || 0; m.delete('Not placed');
   const rows = [...m].map(([k, l]) => ({ k, n: l.length, a: avgOf(l.map(x => x.b)), w: new Set(l.map(x => x.b.brews[0].id)).size })).sort((a, b) => b.n - a.n), top = rows.slice(0, 12), max = top[0]?.n || 1;
-  keyed($('#places'), top, r => r.k, () => '<div class="range-row"><span class="nm"><span class="t"></span><small></small></span><span class="rng" style="height:12px"><i style="top:0;height:12px;opacity:1;left:0"></i></span><span class="num"><b></b></span></div>', (e, r) => { e.style.setProperty('--c', 'var(--text)'); $('.t', e).textContent = r.k; $('small', e).textContent = ''; $('.rng i', e).style.width = r.n / max * 100 + '%'; $('.num b', e).textContent = nf(r.n); e.dataset.tip = `${r.k}|${many(r.n, 'beer')} from ${many(r.w, 'brewery', 'breweries')}|Average score ${r.a == null ? 'n/a' : f1(r.a)}`; });
-  growIn($('#places'), 1100);
-  put('sub', 'places', `Beers by the brewery’s home country, read from the location in Notion.${un ? ` ${many(un, 'beer')} could not be placed.` : ''}`);
+  keyed($('#places'), top, r => r.k, () => '<button class="range-row"><span class="nm"><span class="t"></span><small></small></span><span class="rng" style="height:12px"><i style="top:0;height:12px;opacity:1;left:0"></i></span><span class="num"><b></b></span></button>', (e, r) => { e.onclick = () => goBeers({ from: r.k }); e.style.setProperty('--c', 'var(--text)'); $('.t', e).textContent = r.k; $('small', e).textContent = ''; $('.rng i', e).style.width = r.n / max * 100 + '%'; $('.num b', e).textContent = nf(r.n); e.dataset.tip = `${r.k}|${many(r.n, 'beer')} from ${many(r.w, 'brewery', 'breweries')}|Average score ${r.a == null ? 'n/a' : f1(r.a)}`; });
+  growIn($('#places'), 1100); $('#toMap').onclick = () => { setView('breweries', 'map'); scrollTo(0, 0); };
+  put('sub', 'places', `Beers by the brewery’s home country, read from the location in Notion. Tap one for its beers.${un ? ` ${many(un, 'beer')} could not be placed.` : ''}`);
   const uk = sum(rows.filter(r => ['England', 'Scotland', 'Wales', 'Ireland', 'Northern Ireland', 'Isle of Man', 'UK, place not given'].includes(r.k)).map(r => r.n)), good = rows.filter(r => r.n >= 10).sort((a, b) => b.a - a.a);
   put('chips', 'places', rows.length ? chip(rows.filter(r => isCountry(r.k)).length, 'countries') + chip(pct(uk, S.length), 'from Britain and Ireland') + (good[0] ? chip(f1(good[0].a), `average for ${good[0].k}, the best with ten beers or more`) : '') : '');
   FIG.places = { title: 'Beers by country', head: ['Country', 'Beers', 'Breweries', 'Average score'], rows: () => rows.map(r => [r.k, r.n, r.w, r.a == null ? '' : f1(r.a)]) };
@@ -1405,6 +1745,7 @@ LAYOUT.queue = () => `<div class="stagger">
   <article class="card"><h3 class="chart-title">Photographs</h3><p class="chart-sub">Every beer, by its photograph status.</p><div class="split" id="qPhoto"></div><div class="split-key" id="qPhotoKey"></div></article></div></div>
 ${chartCard('cWait', 'How long a beer waits', { sub: 'Months from logging a beer to posting or scheduling it, for the middle beer in each quarter.' })}
 ${section('Best beers still waiting', '<span id="qBestSub"></span>')}<div class="card list"><div id="qBest"></div><div class="pager" id="qMore"></div></div>
+${section('Notion against the website', 'What ipaokay.co.uk has published, held against what Notion says.')}<div class="card list check" id="qSite"></div>
 ${section('Worth a look in Notion', 'Entries that look wrong or half finished. Fix them there and sync.')}<div class="card list check" id="qCheck"></div>`;
 let bestN = 10;
 function splitBar(box, key, parts) {
@@ -1436,21 +1777,165 @@ function renderQueue() {
   const w = posted.filter(b => b.day !== D.importDay && b.postedT > b.t).map(b => ({ m: (b.postedT - b.t) / DAY / 30.44, b })), q = t => { const d = new Date(t); return `${d.getFullYear()}-${Math.floor(d.getMonth() / 3) + 1}`; }, W = groupBy(w, x => q(x.b.postedT)), qs = [...W.keys()].sort(), qn = k => `${['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'][k.slice(5) - 1]} ${k.slice(0, 4)}`, md = qs.map(k => quant(W.get(k).map(x => x.m).sort(asc), .5));
   drawChart('cWait', { type: 'bar', data: { labels: qs.map(qn), datasets: [{ label: 'Months waited', data: md, backgroundColor: ink, maxBarThickness: 46, categoryPercentage: .9, barPercentage: .86 }] }, options: look({ y: { beginAtZero: true }, x: { ticks: { maxTicksLimit: innerWidth < 700 ? 4 : 12 } }, tip: { label: i => `Middle beer waited ${f1(i.parsed.y)} months`, footer: i => i[0] ? [many(W.get(qs[i[0].dataIndex]).length, 'beer') + ' posted'] : [] } }) },
   { title: 'Months from logging to posting', none: qs.length ? '' : 'Nothing posted here yet.', head: ['Quarter posted', 'Beers', 'Middle wait, months'], rows: () => qs.map((k, i) => [qn(k), W.get(k).length, f1(md[i])]) });
-  const ms_ = w.map(x => x.m).sort(asc), same = w.filter(x => x.m < 1).length, longest = [...w].sort((a, b) => b.m - a.m)[0], old = wait.filter(b => b.day !== D.importDay).at(-1);
-  put('chips', 'cWait', ms_.length ? chip(f1(quant(ms_, .5)) + ' months', 'is the usual wait') + chip(pct(same, w.length), 'were done within a month') + chip(nf(longest.m) + ' months', `the longest, ${esc(longest.b.name)}`) + (old ? chip(niceDate(old.t), `the oldest still waiting, ${esc(old.name)}`) : '') : '');
+  const ms_ = w.map(x => x.m).sort(asc), quick = w.filter(x => x.m < 1).length, longest = [...w].sort((a, b) => b.m - a.m)[0], old = wait.filter(b => b.day !== D.importDay).at(-1);
+  put('chips', 'cWait', ms_.length ? chip(f1(quant(ms_, .5)) + ' months', 'is the usual wait') + chip(pct(quick, w.length), 'were done within a month') + chip(nf(longest.m) + ' months', `the longest, ${esc(longest.b.name)}`) + (old ? chip(niceDate(old.t), `the oldest still waiting, ${esc(old.name)}`) : '') : '');
   const lastQ = qs.length ? quant(W.get(qs.at(-1)).map(x => x.b.t).sort(asc), .5) : null;
   put('verdict', 'cWait', lastQ && md.at(-1) > 6 ? `You work through them oldest first, so the wait keeps growing: the latest batch was drunk around <b>${monthName(monthKey(new Date(lastQ)))}</b>.` : '');
   const best = wait.filter(b => b.score != null).sort((a, b) => b.score - a.score || (a.content === 'Drafted' ? 0 : 1) - (b.content === 'Drafted' ? 0 : 1) || b.t - a.t);
   $('#qBestSub').textContent = best.length ? `Not posted and not scheduled, highest score first. ${many(best.filter(b => b.score >= 90).length, 'beer')} scored 90 or more.` : 'Nothing is waiting here.';
   beerList($('#qBest'), best.slice(0, bestN), b => `${b.content}, ${b.photo.toLowerCase()}`);
   $('#qMore').innerHTML = best.length > bestN ? `<button class="btn" id="qMoreBtn">Show ${Math.min(20, best.length - bestN)} more</button>` : ''; $('#qMore').hidden = best.length <= bestN;
+  paintSite();
+  const same = twins(F).flat();
   const checks = [
+    ['Possibly the same beer twice', 'The same name from the same brewery. Some will be a beer you had again, or two beers that share a name, so nothing is changed for you.', same, b => [b.score == null ? 'no score' : `scored ${b.score}`, abvText(b), niceDate(b.t), b.content.toLowerCase(), b.img ? 'has a photo' : 'no photo'].join(', ')],
     ['Alcohol-free, but stronger than 1.2%', 'Alcohol-free beers are usually 0.5% or less, so the ABV or the style is probably wrong.', F.filter(b => b.fam === 'Alcohol-free' && b.abvp > 1.2), abvText],
     ['Still marked Scheduled, with a date that has passed', 'That date may be the day you scheduled it and not the day it goes live. Any that are live can be marked Posted.', F.filter(b => b.content === 'Scheduled' && b.postedT && b.postedT < now - DAY), b => niceDate(b.postedT)],
     ['Posted with no link', 'Marked Posted, with no page address.', F.filter(b => b.isPosted && !b.beerLink), b => b.postedT ? niceDate(b.postedT) : ''],
     ['No score', 'These are left out of every average.', F.filter(b => b.score == null), b => b.brew], ['No ABV', '', F.filter(b => b.abvp == null), b => b.brew], ['No brewery', '', F.filter(b => !(b.breweryIds || []).length), b => niceDate(b.t)],
   ].filter(c => c[2].length);
-  $('#qCheck').innerHTML = checks.map(([t, why, l, x]) => `<details><summary><b>${l.length}</b>${t}${ms('chevron_right')}</summary>${why ? `<p>${why}</p>` : ''}<ul>${l.slice(0, 80).map(b => `<li><a class="link" href="${notionUrl(b.id)}" target="_blank" rel="noopener">${esc(b.name)}</a><small>${esc(x(b))}</small></li>`).join('')}</ul></details>`).join('') || '<p class="empty-note">Nothing to fix.</p>';
+  const opened = new Set($$('#qCheck details[open]').map(d => d.dataset.t));
+  $('#qCheck').innerHTML = checks.map(([t, why, l, x]) => `<details data-t="${t}"${opened.has(t) ? ' open' : ''}><summary><b>${l.length}</b>${t}${ms('chevron_right')}</summary>${why ? `<p>${why}</p>` : ''}<ul>${l.slice(0, 80).map(b => `<li><a class="link" href="${notionUrl(b.id)}" target="_blank" rel="noopener">${esc(b.name)}</a><small>${esc(x(b))}</small></li>`).join('')}</ul></details>`).join('') || '<p class="empty-note">Nothing to fix.</p>';
+}
+/* The comparison with the website. Notion's links open the entry to correct, and the website's
+   open the page itself. Nothing here can change either of them. */
+function paintSite() {
+  const box = $('#qSite'); if (!box) return;
+  const m = againstSite(), inF = x => !x.b || inFam(x.b), opened = new Set($$('details[open]', box).map(d => d.dataset.t));
+  const N = b => `<a class="link" href="${notionUrl(b.id)}" target="_blank" rel="noopener">${esc(b.name)}</a>`, W = (p, t) => `<a class="link" href="${esc(niceUrl(p.link))}" target="_blank" rel="noopener">${esc(t || p.title)}</a>`, day = t => t ? niceDate(new Date(t)) : 'no date';
+  const pc = v => v == null ? 'none' : (Math.round(v * 10) / 10) + '%';
+  const rows = !m ? [] : [
+    ['Live, but not marked Posted', 'The page is public. In Notion it still says something else.', m.live, x => `${N(x.b)}<small>${esc(x.b.content.toLowerCase())} in Notion, ${W(x.p, 'live since ' + day(x.p.date))}</small>`],
+    ['Marked Posted, with no page', 'No public page could be found for these. The link in Notion may be wrong, or the page may still be a draft.', m.gone, x => `${N(x.b)}<small>${x.b.postedT ? 'posted ' + day(x.b.postedT) : 'no date'} in Notion</small>`],
+    ['On the website, but not found in Notion', 'Nothing in Notion links to these pages or has the same name.', m.lost, x => `${W(x.p)}<small>published ${day(x.p.date)}${x.p.score == null ? '' : `, scored ${x.p.score}`}</small>`],
+    ['Two pages for one beer', 'The second page has the same name and score as one that is already matched.', m.twice, x => `${W(x.p)}<small>${day(x.p.date)}, as well as ${W(x.other, day(x.other.date))}</small>`],
+    ['Link missing or leading nowhere', 'The page is there, but the link in Notion is not to it.', m.link, x => `${N(x.b)}<small>${x.b.beerLink ? esc(x.b.beerLink.replace(/^https?:\/\//, '')) + ' in Notion, ' : 'No link in Notion, '}${W(x.p, x.p.link.replace(/^https?:\/\//, ''))} on the website</small>`],
+    ['Two beers sharing a page', 'More than one entry in Notion leads to the same page.', m.shared, x => `${N(x.b)}<small>${W(x.p)}</small>`],
+    ['Different score', '', m.score, x => `${N(x.b)}<small><b>${x.b.score}</b> in Notion, ${W(x.p, x.p.score + ' on the website')}</small>`],
+    ['Different strength', '', m.abv, x => `${N(x.b)}<small><b>${pc(x.b.abvp)}</b> in Notion, ${W(x.p, pc(x.p.abv) + ' on the website')}</small>`],
+    ['Different day', 'The date in Posted is not the day the page went live. Scheduling a post can do this, because Notion keeps the day you scheduled it.', m.day, x => `${N(x.b)}<small>${x.b.postedT ? day(x.b.postedT) : 'no date'} in Notion, ${W(x.p, day(x.p.date) + ' on the website')}</small>`],
+    ['Different name', '', m.name, x => `${N(x.b)}<small>${W(x.p, x.p.title)} on the website</small>`],
+  ].map(r => [r[0], r[1], r[2].filter(inF), r[3]]).filter(r => r[2].length);
+  const at = D.site?.checkedAt, foot = asking ? 'Checking the website…' : `${at ? `Checked ${ago(at)}: ${nf(m?.posts || 0)} pages.` : 'The website has not been checked yet.'}${D.site?.error ? ` The last try did not work: ${esc(D.site.error)}` : ''}`;
+  box.innerHTML = (rows.map(([t, why, l, f]) => `<details data-t="${t}"${opened.has(t) ? ' open' : ''}><summary><b>${nf(l.length)}</b>${t}${ms('chevron_right')}</summary>${why ? `<p>${why}</p>` : ''}<ul>${l.slice(0, 100).map(x => `<li>${f(x)}</li>`).join('')}</ul></details>`).join('') || (m ? `<p class="empty-note">Everything matches${st.fam === 'all' ? '' : ' for this style'}.</p>` : '')) + `<div class="list-foot"><span>${foot}</span><button class="btn" data-ask-site${asking ? ' disabled' : ''}>${ms('language')}Check now</button></div>`;
+}
+
+/* ═══ COMPARE ═══ two breweries, or two styles, held against each other. The first is always
+   the ink one on the left and the second the grey one on the right; two styles that have
+   colours of their own keep them. */
+const CMP = {
+  brew: { box: '#cmpBrew', one: 'brewery', items: S => brewStats(S).map(o => ({ k: o.w.id, n: o.w.name, l: o.l, sub: o.w.location || '' })) },
+  style: { box: '#cmpStyle', one: 'style', items: S => { const out = []; groupBy(S, b => b.fam).forEach((l, k) => { out.push({ k: 'f:' + k, n: k, l, sub: 'the whole family' }); const t = groupBy(l, b => b.tag); t.forEach((x, y) => { if (t.size > 1 || y !== k) out.push({ k: 't:' + y, n: y, l: x, sub: k }); }); }); return out; } },
+};
+/* A box to type in, with what matches underneath: 275 breweries are too many for a menu. */
+function picker(host, side, items, now, choose) {
+  const id = host.id + 'List', cls = side ? 'b' : 'a';
+  host.innerHTML = `<label class="field search ${cls}"><i class="sw"></i><input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="${id}" aria-label="${side ? 'Second' : 'First'} to compare" autocomplete="off" spellcheck="false">${ms('expand_more')}</label><ul id="${id}" role="listbox" hidden></ul>`;
+  const i = $('input', host), ul = $('ul', host), name = now?.n || ''; let on = 0, shownNow = []; i.value = name;
+  const paint = () => {
+    const q = plain(i.value === name ? '' : i.value), l = items.filter(o => !q || plain(o.n).includes(q)).sort((a, b) => (q ? plain(b.n).startsWith(q) - plain(a.n).startsWith(q) : 0) || b.l.length - a.l.length || a.n.localeCompare(b.n)); shownNow = l.slice(0, 40); on = Math.min(on, Math.max(0, shownNow.length - 1));
+    ul.innerHTML = shownNow.map((o, n) => `<li role="option" id="${id}${n}" data-n="${n}" aria-selected="${n === on}"><span>${esc(o.n)}</span><small>${esc([o.sub, many(o.l.length, 'beer')].filter(Boolean).join(', '))}</small></li>`).join('') || '<li class="none">Nothing matches.</li>';
+    i.setAttribute('aria-activedescendant', shownNow.length ? id + on : '');
+  };
+  const open = o => { ul.hidden = !o; i.setAttribute('aria-expanded', o); if (o) { on = 0; paint(); ul.scrollTop = 0; } };
+  const take = o => { open(false); if (o && o.k !== now?.k) choose(o.k); else i.value = name; };
+  i.onfocus = () => { i.select(); open(true); }; i.onclick = () => { if (ul.hidden) open(true); }; i.oninput = () => { on = 0; ul.hidden = false; i.setAttribute('aria-expanded', true); paint(); };
+  i.onblur = () => { open(false); i.value = name; };
+  i.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); if (ul.hidden) return open(true); on = Math.max(0, Math.min(shownNow.length - 1, on + (e.key === 'ArrowDown' ? 1 : -1))); paint(); $(`#${CSS.escape(id + on)}`)?.scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!ul.hidden) take(shownNow[on]); } else if (e.key === 'Escape' && !ul.hidden) { e.stopPropagation(); open(false); i.value = name; }
+  };
+  ul.onpointerdown = e => e.preventDefault();
+  ul.onclick = e => { const li = e.target.closest('[data-n]'); if (li) { take(shownNow[+li.dataset.n]); i.blur(); } };
+}
+function goCompare(kind, a, b = '') {
+  const other = st.cmp[kind].find(x => x && x !== a) || ''; st.cmp[kind] = [a, b || other]; closeModal('beerModal'); setView(kind === 'brew' ? 'breweries' : 'styles', 'compare'); scrollTo({ top: 0, behavior: motionOff() ? 'auto' : 'smooth' });
+}
+const IQR = s => s.length > 1 ? quant(s, .75) - quant(s, .25) : null;
+function renderCompare(kind) {
+  const K = CMP[kind], box = $(K.box), p = period(), S = kind === 'brew' ? scoped() : D.beers.filter(b => p.k === 'all' || (b.t >= p.start && b.t < p.end + (p.live ? DAY : 0)));
+  const items = K.items(S), by = new Map(items.map(o => [o.k, o])), big = [...items].filter(o => kind === 'brew' || o.k[0] === 'f').sort((a, b) => b.l.length - a.l.length);
+  // Chosen, or the two there is most to say about.
+  const pick = [...st.cmp[kind]]; [0, 1].forEach(i => { if (!pick[i] || !by.has(pick[i]) && !nameOf(kind, pick[i])) pick[i] = big.find(o => o.k !== pick[1 - i])?.k || ''; });
+  st.cmp[kind] = pick; save();
+  if (!box.dataset.made) {
+    box.dataset.made = 1;
+    box.innerHTML = `<article class="card cmp"><div class="cmp-pick"><div class="pick" id="${kind}A"></div><button class="icon-btn" data-swap aria-label="Swap sides" data-tip="Swap sides">${ms('swap_horiz')}</button><div class="pick" id="${kind}B"></div></div><p class="chart-sub cmp-scope"></p>
+      <div class="cmp-figs"><div class="cmp-fig a"><div class="sum-big"></div><span></span></div><div class="cmp-fig b"><div class="sum-big"></div><span></span></div></div><p class="cmp-say"></p><div class="tape"></div></article>
+      <article class="card cmp"><h3 class="chart-title">Every score</h3><p class="chart-sub pyr-sub"></p><div class="pyr"></div></article>
+      <article class="card cmp"><h3 class="chart-title common-t"></h3><p class="chart-sub common-s"></p><div class="common"></div><p class="chart-verdict common-v"></p></article>
+      <div class="two cmp"><div><header class="section-header"><h2 class="best-a"></h2></header><div class="gallery three" data-best="0"></div></div><div><header class="section-header"><h2 class="best-b"></h2></header><div class="gallery three" data-best="1"></div></div></div>`;
+    $('[data-swap]', box).onclick = () => { st.cmp[kind].reverse(); renderCompare(kind); };
+  }
+  const O = pick.map(k => { const o = by.get(k) || { k, n: nameOf(kind, k) || 'Nothing', l: [], sub: '' }, s = scoresOf(o.l).sort(asc); return { ...o, s, avg: mean(s), ab: o.l.map(b => b.abvp).filter(v => v != null).sort(asc) }; }), [A, B] = O;
+  // Two of one family would be the same colour, so only a real difference is worth using.
+  const hue = o => kind === 'style' ? groupOf(o.l[0]?.fam || (o.k[0] === 'f' ? o.k.slice(2) : '')) : '', own = kind === 'style' && hue(A) !== hue(B) && hue(A) !== 'rest' && hue(B) !== 'rest';
+  $$('.cmp', box).forEach(e => { e.style.setProperty('--a', own ? famVar(hue(A)) : 'var(--text)'); e.style.setProperty('--b', own ? famVar(hue(B)) : 'var(--ctx)'); });
+  O.forEach((o, i) => picker($(`#${kind}${'AB'[i]}`, box), i, items.filter(x => x.k !== pick[1 - i]), o, k => { st.cmp[kind][i] = k; renderCompare(kind); $(`#${kind}${'AB'[i]} input`)?.blur(); }));
+  $('.cmp-scope', box).textContent = p.k === 'all' && (kind === 'style' || st.fam === 'all') ? '' : `Counting only beers logged in ${p.label}${kind === 'brew' && st.fam !== 'all' ? `, ${st.fam === 'rest' ? 'in the smaller styles' : 'in ' + groupName(st.fam)}` : ''}.`.replace('in all time, ', 'as ');
+  $$('.cmp-fig', box).forEach((e, i) => { setFigure($('.sum-big', e), O[i].avg == null ? 'n/a' : f1(O[i].avg)); $(':scope>span', e).textContent = O[i].s.length ? `average over ${many(O[i].s.length, 'score')}` : 'no scored beers here'; });
+  /* Whether the gap means anything: twice the wobble you would expect from this many scores. */
+  const v = o => sum(o.s.map(x => (x - o.avg) ** 2)) / Math.max(1, o.s.length - 1), gap = A.s.length && B.s.length ? A.avg - B.avg : null, few = Math.min(A.s.length, B.s.length) < 5, wob = few ? null : 2 * Math.sqrt(v(A) / A.s.length + v(B) / B.s.length), up = gap > 0 ? A : B, dn = gap > 0 ? B : A;
+  $('.cmp-say', box).innerHTML = gap == null ? 'One of these has no scored beers here, so there is nothing to compare yet.' : Math.abs(gap) < .5 ? `<b>Nothing in it.</b> You score them the same on average.` : few ? `<b>${esc(up.n)}</b> is ahead by ${f1(Math.abs(gap))}, but ${esc(A.s.length < B.s.length ? A.n : B.n)} only has ${many(Math.min(A.s.length, B.s.length), 'score')}. One more beer could turn it round.` : Math.abs(gap) < wob ? `<b>Too close to call.</b> ${esc(up.n)} is ahead by ${f1(Math.abs(gap))}, and with this many beers that could be luck.` : `<b>${esc(up.n)}</b> is ahead by ${f1(Math.abs(gap))}, and that is more than luck would give you over this many beers.`;
+  const T = [
+    ['Beers', O.map(o => o.l.length), nf, 0], ['Middle score', O.map(o => quant(o.s, .5)), nf, 1], ['Highest', O.map(o => o.s.at(-1) ?? null), nf, 1], ['Lowest', O.map(o => o.s[0] ?? null), nf, 1],
+    ['Score 85 or more', O.map(o => o.s.length ? o.s.filter(x => x >= 85).length / o.s.length * 100 : null), x => nf(x) + '%', 1], ['Middle half spans', O.map(o => IQR(o.s)), x => nf(x) + (Math.round(x) === 1 ? ' point' : ' points'), 0], ['Usual strength', O.map(o => quant(o.ab, .5)), x => f1(x) + '%', 0],
+    ['Written up', O.map(o => o.l.length ? o.l.filter(b => b.isPosted).length / o.l.length * 100 : null), x => nf(x) + '%', 0],
+  ];
+  keyed($('.tape', box), T, r => r[0], () => '<div class="tape-row"><b class="va"></b><span class="ba"><i></i></span><span class="tl"></span><span class="bb"><i></i></span><b class="vb"></b></div>', (e, [n, x, f, good]) => {
+    const m = Math.max(...x.map(q => q || 0)) || 1, w = good && x[0] != null && x[1] != null && f(x[0]) !== f(x[1]) ? (x[0] - x[1]) * good > 0 ? 0 : 1 : -1;
+    $('.tl', e).textContent = n; ['a', 'b'].forEach((k, i) => { const b = $('.v' + k, e); b.textContent = x[i] == null ? '–' : f(x[i]); b.classList.toggle('win', w === i); $('.b' + k + ' i', e).style.width = (x[i] || 0) / m * 100 + '%'; });
+  }, false);
+  growIn($('.tape', box), 1100);
+  /* Every score, back to back. A square is a beer until there are too many to draw. */
+  const bandOf = s => Math.min(19, Math.floor(s / 5)), G = O.map(o => { const g = Array.from({ length: 20 }, () => []); [...o.l].filter(b => b.score != null).sort((a, b) => b.score - a.score).forEach(b => g[bandOf(b.score)].push(b)); return g; }), used = [...Array(20).keys()].filter(i => G[0][i].length || G[1][i].length), top = used.length ? Math.max(...used) : 0, low = used.length ? Math.min(...used) : 0, rows = []; for (let i = top; i >= low; i--) rows.push(i);
+  const most = Math.max(1, ...G.flat().map(x => x.length)), room = Math.floor((Math.min(1200, box.clientWidth || 800) - 150) / 2), each = Math.floor(room / 13), unit = most <= each, share = G.map((g, i) => g.map(x => O[i].s.length ? x.length / O[i].s.length * 100 : 0)), peak = Math.max(1, ...share.flat());
+  $('.pyr-sub', box).textContent = !used.length ? '' : unit ? 'Each square is a beer, stacked by its score. Tap one to open it.' : 'The share of each one’s beers in every five-point band, so a big group and a small one can be held together.';
+  const nm = i => i === 19 ? '95–100' : `${i * 5}–${i * 5 + 4}`;
+  $('.pyr', box).classList.toggle('unit', unit); delete $('.pyr', box).dataset.grown;
+  $('.pyr', box).innerHTML = rows.map(i => `<div class="pyr-row">${[0, 1].map(j => { const l = G[j][i]; return `<div class="s${'ab'[j]}">${unit ? l.map((b, n) => `<button class="u" style="--at:${(top - i) * 45 + n * 24}ms" data-open="${esc(b.id)}" data-tip="${esc(b.name)}|${b.score} out of 100${kind === 'style' && b.brew ? '|' + esc(b.brew) : ''}" aria-label="${esc(b.name)}, ${b.score}"></button>`).join('') : `<i style="width:${share[j][i] / peak * 100}%" data-tip="${esc(O[j].n)}|Scored ${nm(i)}|${many(l.length, 'beer')}, ${pct(l.length, O[j].s.length)}"></i>${l.length ? `<small>${pct(l.length, O[j].s.length)}</small>` : ''}`}</div>`; }).join(`<span>${nm(i)}</span>`)}</div>`).join('') || '<p class="empty-note">Nothing scored here.</p>';
+  growIn($('.pyr', box), 1900);
+  /* Where they meet: the fairest comparison, because it is like with like. */
+  const key = kind === 'brew' ? b => [[b.fam, b.fam]] : b => b.brews.map(w => [w.id, w.name]), M = O.map(o => { const m = new Map(); o.l.filter(b => b.score != null).forEach(b => key(b).forEach(([k, n]) => { if (!m.has(k)) m.set(k, { n, s: [] }); m.get(k).s.push(b.score); })); return m; });
+  const both = [...M[0]].filter(([k]) => M[1].has(k)).map(([k, a]) => { const b = M[1].get(k); return { k, n: a.n, a: mean(a.s), b: mean(b.s), na: a.s.length, nb: b.s.length }; }).sort((x, y) => Math.min(y.na, y.nb) - Math.min(x.na, x.nb) || y.na + y.nb - x.na - x.nb), seen = both.slice(0, 12);
+  $('.common-t', box).textContent = kind === 'brew' ? 'Style against style' : 'Breweries that make both';
+  $('.common-s', box).textContent = both.length ? `Average score out of 100, ${kind === 'brew' ? 'in the styles you have had from both' : 'where you have had both from the same place'}. The figures after each name are how many beers that rests on.${both.length > 12 ? ` The first 12 of ${both.length}.` : ''}` : kind === 'brew' ? 'You have not had the same kind of beer from both, so there is no like-for-like comparison to make.' : 'You have not had both of these from one brewery.';
+  const lo = seen.length ? Math.max(0, Math.floor(Math.min(...seen.flatMap(r => [r.a, r.b])) / 10) * 10 - 5) : 0, X = x => (x - lo) / (100 - lo) * 100;
+  keyed($('.common', box), seen, r => r.k, () => '<div class="common-row"><span class="nm"><span class="t"></span><small></small></span><span class="tr"><i></i><b class="a"></b><b class="b"></b></span><span class="num"></span></div>', (e, r) => {
+    $('.t', e).textContent = r.n; $('small', e).textContent = `${r.na} and ${r.nb}`; const [i, a, b] = $('.tr', e).children; a.style.left = X(r.a) + '%'; b.style.left = X(r.b) + '%'; i.style.left = X(Math.min(r.a, r.b)) + '%'; i.style.width = X(Math.max(r.a, r.b)) - X(Math.min(r.a, r.b)) + '%';
+    $('.num', e).innerHTML = `<b>${nf(r.a)}</b> v <b>${nf(r.b)}</b>`; e.dataset.tip = `${r.n}|${A.n}: ${f1(r.a)} over ${many(r.na, 'beer')}|${B.n}: ${f1(r.b)} over ${many(r.nb, 'beer')}`;
+  });
+  const wins = both.filter(r => Math.abs(r.a - r.b) >= .5), wa = wins.filter(r => r.a > r.b).length;
+  $('.common-v', box).innerHTML = both.length > 2 ? `Of the ${both.length} ${kind === 'brew' ? 'styles' : 'breweries'} they share, <b>${esc(A.n)}</b> comes out ahead in ${wa} and <b>${esc(B.n)}</b> in ${wins.length - wa}${wins.length < both.length ? `, with ${both.length - wins.length} level` : ''}.` : '';
+  ['a', 'b'].forEach((k, i) => { $('.best-' + k, box).textContent = O[i].l.length ? `The best from ${O[i].n}`.replace('from', kind === 'brew' ? 'from' : 'of') : ''; const g = $(`[data-best="${i}"]`, box); keyed(g, byScore(O[i].l).slice(0, 3), b => b.id, galleryCard); });
+}
+const nameOf = (kind, k) => kind === 'brew' ? D.brewBy.get(k)?.name : /^[ft]:/.test(k) && D.beers.some(b => styleIs(b, k)) ? k.slice(2) : '';
+
+/* ═══ MAP ═══ it lives in map.js, with its outlines in map-data.js. */
+const mapFiles = () => need('map-data.js').then(() => need('map.js'));
+function renderMap() {
+  const box = $('#bmap'); if (!box.dataset.made) box.innerHTML = '<div class="card map-wait">Unfolding the map…</div>';
+  mapFiles().then(() => { if (st.tab === 'breweries' && st.ui.bv === 'map') drawMap(); }, e => { box.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><button class="btn">Try again</button></div>`; $('button', box).onclick = renderMap; });
+}
+
+/* ═══ THE YEAR IN REVIEW ═══ it lives in review.js. */
+const reviewFiles = () => need('review.js');
+LAYOUT.review = () => '';
+function renderReview() {
+  const box = $('#tab-review'); if (!box.$made) box.innerHTML = '<div class="rv-wait" role="status">Putting the year together…</div>';
+  reviewFiles().then(() => { if (st.tab === 'review') return drawReview(); }).catch(e => { console.warn(e); if (st.tab !== 'review') return; box.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><button class="btn">Try again</button></div>`; $('button', box).onclick = renderReview; });
+}
+/* A card on the Summary in December, when the year is nearly written, and in January, when it
+   is. The words are there from the start, so nothing jumps when the picture arrives. */
+const NUDGE_KEY = 'ipaokayDashNudge';
+function nudge() {
+  const el = $('#nudge'), t = new Date(), m = t.getMonth(), ready = m === 0, y = t.getFullYear() - (ready ? 1 : 0), key = y + (ready ? 'ready' : 'soon'); let gone = '', S = D.beers.filter(b => b.y === y).length; try { gone = localStorage.getItem(NUDGE_KEY); } catch (e) {}
+  if (m !== 11 && m !== 0 || gone === key || S < 12) { el.hidden = true; el.innerHTML = ''; return; } if (el.dataset.k === key + D.syncedAt) return; el.dataset.k = key + D.syncedAt;
+  const left = Math.round((+new Date(y + 1, 0, 1) - +new Date(y, m, t.getDate())) / DAY) - 1;
+  el.hidden = false; el.innerHTML = `<button class="rv-nudge-art" aria-label="Play ${y} in review"><canvas width="432" height="540"></canvas></button><div class="rv-nudge-body"><span class="lbl">${ready ? 'It’s here' : 'Nearly written'}</span><h2 class="rv-nudge-t">${ready ? `Your ${y} in review` : left ? `${many(left, 'day')} left of ${y}` : `The last day of ${y}`}</h2><p class="rv-p">${ready ? `${nf(S)} beers, with pictures ready for Instagram.` : `${nf(S)} beers so far. Have a look at the year as it stands, and come back on 1 January for all of it.`}</p><div class="rv-acts"><button class="rv-main">${ready ? `Play ${y}` : 'See it so far'}</button><button class="rv-no">${ready ? 'Not now' : 'Not until January'}</button></div></div>`;
+  const play = () => { st.review.y = String(y); reviewFiles().then(() => rReview(String(y))).then(m => m && rOpen(m)).catch(e => toast(e.message)); };
+  $('.rv-nudge-art', el).onclick = $('.rv-main', el).onclick = play; $('.rv-no', el).onclick = () => { try { localStorage.setItem(NUDGE_KEY, key); } catch (e) {} el.hidden = true; delete el.dataset.k; };
+  setTimeout(() => reviewFiles().then(() => rReview(String(y), true)).then(m => { const cv = $('canvas', el); if (m && cv) rArrive(cv, m, 0, 'post', 432); }).catch(() => {}), 400);
 }
 
 /* ═══ ROWS ═══ one shape for a beer wherever it is listed; opening it slides out the entry. */
@@ -1471,7 +1956,7 @@ function beerDetail(b, tag = 'h3') {
     <p class="by">${b.brews.length ? b.brews.map(x => `<button class="link" data-brew="${esc(x.id)}">${esc(x.name)}</button>`).join(' & ') : 'No brewery'}</p>
     <div class="fig">${b.score ?? 'n/a'}<small>out of 100</small></div>${b.score == null ? '' : `<div class="dbar"><i style="--s:${b.score / 100}"></i>${fa == null ? '' : `<b style="left:${fa}%" data-tip="Your ${esc(b.fam)} average|${f1(fa)}"></b>`}</div>`}<p class="chart-verdict">${say}</p>
     <dl class="dfacts">${fact('Style', `${sw(famVar(b.fam))} ${esc(b.tag)}`)}${fact('Strength', b.abvp == null ? '' : abvText(b))}${fact('In detail', esc(b.brewTagDetail))}${fact('Logged', niceDate(b.t))}${fact('Status', esc(b.content))}${fact('Photograph', esc(b.photo))}${fact(b.isPosted ? 'Posted' : b.done ? 'Scheduled' : 'Planned for', b.postedT ? niceDate(b.postedT) : '')}</dl>
-    <div class="dlinks">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${ms('open_in_new')}View post</a>` : ''}<a class="btn" href="${notionUrl(b.id)}" target="_blank" rel="noopener">${ms('edit_note')}Open in Notion</a></div></div></div>`;
+    <div class="dlinks">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${ms('open_in_new')}View post</a>` : ''}<a class="btn" href="${notionUrl(b.id)}" target="_blank" rel="noopener">${ms('edit_note')}Open in Notion</a><button class="btn" data-share-beer="${esc(b.id)}">${ms('ios_share')}Share</button></div></div></div>`;
 }
 const galleryCard = b => `<button class="gcard" style="--c:${famVar(b.fam)}" data-open="${esc(b.id)}"><span class="gimg">${photo(b)}</span><span class="gmeta"><span class="gname">${esc(b.name)}</span><span class="gscore">${b.score ?? ''}</span><span class="gsub">${esc(b.brew || 'No brewery')}</span></span></button>`;
 function toggleBeer(row, open) {
@@ -1482,7 +1967,9 @@ function toggleBeer(row, open) {
 }
 addEventListener('click', e => {
   if (!D) return; const t = e.target;
-  const br = t.closest?.('[data-brew]'); if (br) { shut($('#beerModal')); unlock(); closeSide(); return goBrewery(br.dataset.brew); }
+  const br = t.closest?.('[data-brew]'); if (br) { shut($('#beerModal')); shut($('#logModal')); unlock(); onBeer = ''; closeSide(); return goBrewery(br.dataset.brew); }
+  const sb = t.closest?.('[data-share-beer]'); if (sb) return void share(D.byId.get(sb.dataset.shareBeer)?.name || 'A beer', '#beer/' + sb.dataset.shareBeer);
+  const vs = t.closest?.('[data-versus]'); if (vs) return goCompare('brew', vs.dataset.versus);
   const g = t.closest?.('[data-open]'); if (g) return openBeer(g.dataset.open, $('img', g), g);
   const x = t.closest?.('[data-expand]'); if (x) return openFig(x.dataset.expand, x);
   const day = t.closest?.('[data-day]'); if (day) return openDay(day);
@@ -1494,7 +1981,7 @@ addEventListener('click', e => {
     st.ui[box.dataset.seg] = s.dataset.v; save(); SEG[box.dataset.seg]?.();
   }
 });
-const SEG = { cal: () => renderCal(scoped()), range: () => renderRange(scoped()), view: () => renderBeers(), size: () => { st.ui.size = +st.ui.size; st.beers.page = 0; renderBeers(); } };
+const SEG = { bv: () => showView('breweries'), sv: () => showView('styles'), cal: () => renderCal(scoped()), range: () => renderRange(scoped()), view: () => renderBeers(), size: () => { st.ui.size = +st.ui.size; st.beers.page = 0; renderBeers(); } };
 function dayPanel(key, title, list) {
   const box = $('#calDay'), had = $('.day-panel', box);
   $$('.day.sel').forEach(d => d.classList.remove('sel'));
@@ -1516,35 +2003,94 @@ const field = (label, body, val = '') => `<div class="f"><div class="fl"><span>$
 LAYOUT.beers = () => `<div class="card list">
   <div class="tools"><label class="field search">${ms('search')}<input id="bQ" type="search" placeholder="Search beers, breweries and styles" aria-label="Search beers" autocomplete="off"></label>
     <select class="field" id="bSort" aria-label="Sort beers">${Object.entries(BSORT).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select>
-    <button class="btn" id="bMore" aria-expanded="false">${ms('filter_list')}<span>Filters</span></button>${seg('view', [['list', 'List'], ['gallery', 'Photos']], st.ui.view)}</div>
-  <div id="bPanel"></div><div class="count-line" id="bCount"></div>
+    <button class="btn" id="bMore" aria-expanded="false">${ms('filter_list')}<span>Filters</span></button>${seg('view', [['list', 'List'], ['gallery', 'Photos']], st.ui.view)}<button class="btn" id="bShare">${ms('ios_share')}Share</button></div>
+  <div class="views" id="bViews" hidden></div><div id="bPanel"></div><div id="bNaming"></div>
+  <div class="count-line" id="bCount"></div><div class="tags" id="bOn" hidden></div>
   <div class="lhead g-beer" id="bHead"><span></span>${[['name', 'nameZ', 'Beer', ''], ['brew', 'brewZ', 'Brewery', 'h-brew'], ['strong', 'weak', 'ABV', 'h-abv'], ['best', 'worst', 'Score', '']].map(([a, b, n, c]) => `<button data-a="${a}" data-b="${b}" class="${c}" ${n === 'ABV' || n === 'Score' ? 'style="justify-self:end"' : ''}>${n}${ms('arrow_downward')}</button>`).join('')}</div>
   <div id="bList"></div><div class="gallery" id="bGallery" style="padding:16px 22px 22px" hidden></div><div class="pager" id="bPager"></div></div>`;
+/* Every filter narrows the others, and picking two of one kind widens it: sours or stouts,
+   from Scotland, over 6%. `skip` leaves one kind out, to count what choosing it would give. */
+const styleIs = (b, k) => k[0] === 'f' ? b.fam === k.slice(2) : b.tag === k.slice(2);
+function hits(b, f, skip) {
+  return (skip === 'styles' || !f.styles.length || f.styles.some(k => styleIs(b, k))) && (skip === 'lands' || !f.lands.length || f.lands.some(c => b.lands.includes(c))) && (skip === 'brews' || !f.brews.length || f.brews.some(id => (b.breweryIds || []).includes(id)))
+    && (skip === 'content' || !f.content || b.content === f.content) && (skip === 'photo' || !f.photo || b.photo === f.photo)
+    && ((f.aLo <= 0 && f.aHi >= AMAX) || (b.abvp != null && b.abvp >= f.aLo && (f.aHi >= AMAX || b.abvp <= f.aHi))) && ((f.lo <= 0 && f.hi >= 100) || (b.score != null && b.score >= f.lo && b.score <= f.hi)) && (!f.$q || b.words.includes(f.$q));
+}
+const withQ = f => { const q = f.q.trim().toLowerCase(); D.beers[0] && D.beers[0].words == null && D.beers.forEach(b => { b.words = `${b.name} ${b.brew} ${b.tag} ${b.fam} ${b.brewTagDetail || ''}`.toLowerCase(); }); return { ...f, $q: q }; };
+const pcts = v => (Number.isInteger(v) ? v : v.toFixed(1)) + '%', abvWords = f => f.aLo > 0 && f.aHi < AMAX ? `${pcts(f.aLo).slice(0, -1)} to ${pcts(f.aHi)}` : f.aLo > 0 ? `${pcts(f.aLo)} and up` : f.aHi < AMAX ? `up to ${pcts(f.aHi)}` : 'any strength';
+const scoreWords = f => f.lo > 0 && f.hi < 100 ? `scoring ${f.lo} to ${f.hi}` : f.lo > 0 ? `scoring ${f.lo} or more` : `scoring ${f.hi} or less`;
+/* What is switched on, each with the way to take it off again. */
+function active(f = st.beers) {
+  return [...f.styles.map(k => ({ t: k.slice(2), off: 'styles', v: k, c: famVar(k[0] === 'f' ? k.slice(2) : D.beers.find(b => b.tag === k.slice(2))?.fam) })), ...f.lands.map(k => ({ t: 'from ' + k, off: 'lands', v: k })), ...f.brews.map(k => ({ t: D.brewBy.get(k)?.name || 'A brewery', off: 'brews', v: k })),
+    (f.aLo > 0 || f.aHi < AMAX) && { t: abvWords(f), off: 'abv' }, (f.lo > 0 || f.hi < 100) && { t: scoreWords(f), off: 'score' }, f.content && { t: f.content, off: 'content' }, f.photo && { t: f.photo, off: 'photo' }].filter(Boolean);
+}
+const dual = (id, min, max, step, lo, hi, what) => `<div class="dual" data-dual="${id}"><input type="range" min="${min}" max="${max}" step="${step}" value="${lo}" id="${id}Lo" aria-label="Lowest ${what}"><input type="range" min="${min}" max="${max}" step="${step}" value="${hi}" id="${id}Hi" aria-label="Highest ${what}"></div>`;
+const pickOne = (k, label, first, body) => field(label, `<select class="field" data-add="${k}" aria-label="${label}"><option value="">${first}</option>${body}</select>`);
+const opt = (v, n, c) => `<option value="${esc(v)}">${esc(n)} (${c})</option>`;
+function addOptions(k) {
+  const f = withQ(st.beers), S = scoped().filter(b => hits(b, f, k));
+  if (k === 'styles') return [...groupBy(S, b => b.fam)].sort((a, b) => a[0].localeCompare(b[0])).map(([fam, l]) => { const tags = [...groupBy(l, b => b.tag)].sort((a, b) => a[0].localeCompare(b[0])); return `<optgroup label="${esc(fam)}">${f.styles.includes('f:' + fam) ? '' : opt('f:' + fam, 'All ' + fam, l.length)}${tags.length > 1 || tags[0][0] !== fam ? tags.filter(([t]) => !f.styles.includes('t:' + t)).map(([t, x]) => opt('t:' + t, t, x.length)).join('') : ''}</optgroup>`; }).join('');
+  if (k === 'lands') return [...groupBy(S.flatMap(b => b.lands), x => x)].filter(([c]) => !f.lands.includes(c)).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([c, l]) => opt(c, c, l.length)).join('');
+  return [...groupBy(S.flatMap(b => b.brews), x => x.id)].filter(([id]) => !f.brews.includes(id)).map(([id, l]) => [id, l[0].name, l.length]).sort((a, b) => a[1].localeCompare(b[1])).map(x => opt(...x)).join('');
+}
 function filterPanel() {
-  const f = st.beers, brews = [...groupBy(D.beers.flatMap(b => b.brews.map(x => ({ x }))), o => o.x.id)].map(([id, l]) => [id, `${l[0].x.name} (${l.length})`]).sort((a, b) => a[1].localeCompare(b[1])), cnt = k => [...groupBy(D.beers, b => b[k])].sort((a, b) => b[1].length - a[1].length).map(([v, l]) => [v, `${v} (${l.length})`]);
-  return `<div class="more-in">${field('Brewery', `<select class="field" data-f="brew" aria-label="Brewery">${opts(brews, f.brew, 'Any brewery')}</select>`)}${field('Style', `<select class="field" data-f="tag" aria-label="Style">${opts(cnt('tag').sort((a, b) => a[0].localeCompare(b[0])), f.tag, 'Any style')}</select>`)}
+  const f = st.beers, cnt = k => { const q = withQ(f), l = [...groupBy(scoped().filter(b => hits(b, q, k)), b => b[k])].sort((a, b) => b[1].length - a[1].length); if (f[k] && !l.some(x => x[0] === f[k])) l.push([f[k], []]); return l.map(([v, x]) => [v, `${v} (${x.length})`]); };
+  return `<div class="more-in">${pickOne('styles', 'Style', f.styles.length ? 'Add another' : 'Any style', addOptions('styles'))}${pickOne('lands', 'Country', f.lands.length ? 'Add another' : 'Any country', addOptions('lands'))}${pickOne('brews', 'Brewery', f.brews.length ? 'Add another brewery' : 'Any brewery', addOptions('brews'))}
+    ${field('Strength', dual('a', 0, AMAX, .5, f.aLo, f.aHi, 'strength'), `<span id="aRange">${abvWords(f)}</span>`)}
+    ${field('Score', dual('b', 0, 100, 1, f.lo, f.hi, 'score'), `<span id="bRange">${f.lo} to ${f.hi}</span>`)}
     ${field('Post', `<select class="field" data-f="content" aria-label="Post status">${opts(cnt('content'), f.content, 'Any status')}</select>`)}${field('Photograph', `<select class="field" data-f="photo" aria-label="Photograph status">${opts(cnt('photo'), f.photo, 'Any status')}</select>`)}
-    ${field('Strength', `<select class="field" data-f="abv" aria-label="Strength">${opts(ABV.map((a, i) => [String(i), a[2]]), f.abv == null ? '' : String(f.abv), 'Any strength')}</select>`)}
-    ${field('Score', `<div class="dual"><input type="range" min="0" max="100" value="${f.lo}" id="bLo" aria-label="Lowest score"><input type="range" min="0" max="100" value="${f.hi}" id="bHi" aria-label="Highest score"></div>`, `<span id="bRange">${f.lo} to ${f.hi}</span>`)}
     ${field('Beers on a page', seg('size', [[10, '10'], [20, '20'], [50, '50'], [100, '100']], st.ui.size))}
     <div class="f dlinks" style="margin:0"><button class="btn" id="bOpen">Open all on this page</button><button class="btn" id="bClear">Clear filters</button></div></div>`;
 }
-const activeFilters = () => { const f = st.beers; return [f.brew, f.tag, f.photo, f.content, f.abv != null, f.lo > 0 || f.hi < 100].filter(Boolean).length; };
+/* The figures beside each choice follow the other filters. A slider in the hand is left alone. */
+function freshPanel() {
+  const p = $('#bPanel .more'); if (!p || p.contains(document.activeElement) && document.activeElement.type === 'range') return;
+  const at = document.activeElement?.dataset, back = p.contains(document.activeElement) && at && (at.add ? `[data-add="${at.add}"]` : at.f ? `[data-f="${at.f}"]` : at.v ? `[data-seg=size] [data-v="${at.v}"]` : null), html = filterPanel();
+  if (p.$is === html) return; p.innerHTML = p.$is = html; if (back) $(back, p)?.focus({ preventScroll: true });
+}
+
+/* Views worth coming back to, kept in this browser. */
+const VIEWS_KEY = 'ipaokayDashViews_v1';
+let views = []; try { views = JSON.parse(localStorage.getItem(VIEWS_KEY) || '[]').filter(v => v && v.n && v.h != null); } catch (e) {}
+const keepViews = () => { try { localStorage.setItem(VIEWS_KEY, JSON.stringify(views)); } catch (e) { toast('This browser would not keep it.'); } };
+function viewHash() { const q = beersQuery(); if (st.beers.sort !== 'newest') q.set('sort', st.beers.sort); if (st.period !== 'all') q.set('when', st.period); if (st.fam !== 'all') q.set('group', st.fam); return q.toString(); }
+function viewWords() {
+  const f = st.beers, p = period(), low = s => /^(IPA|DIPA|TIPA|NEIPA)/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
+  const w = [f.styles.length ? f.styles.map(k => low(k.slice(2))).join(' or ') : st.fam !== 'all' ? low(groupName(st.fam)) : '', f.brews.map(k => D.brewBy.get(k)?.name).filter(Boolean).join(' or '), f.lands.length ? 'from ' + f.lands.join(' or ') : '', f.aLo > 0 || f.aHi < AMAX ? abvWords(f) : '', f.lo > 0 || f.hi < 100 ? scoreWords(f) : '', f.content && low(f.content), f.photo && low(f.photo), f.q.trim() && `“${f.q.trim()}”`, p.k === 'all' ? '' : p.k === '12m' ? 'last 12 months' : p.label].filter(Boolean).join(', ');
+  return w ? w[0].toUpperCase() + w.slice(1) : 'All beers';
+}
+function paintViews() {
+  const box = $('#bViews'), h = viewHash(); box.hidden = !views.length;
+  box.innerHTML = views.length ? `<span class="lbl">Saved views</span>${views.map((v, i) => `<span class="view${v.h === h ? ' on' : ''}"><button data-view="${i}" aria-pressed="${v.h === h}">${esc(v.n)}</button><button data-drop="${i}" aria-label="Remove ${esc(v.n)}">${ms('close')}</button></span>`).join('')}` : '';
+}
+function openView(v) {
+  const q = new URLSearchParams(v.h); st.beers = beersFrom(q); st.period = q.get('when') || 'all'; st.fam = GROUPS.some(g => g.k === q.get('group')) ? q.get('group') : 'all';
+  paintScope(); stale = new Set(TABS.map(t => t.k)); stale.delete('beers'); renderBeers();
+}
+function nameView() {
+  const box = $('#bNaming'); if ($('form', box)) return shutPanel($('.naming', box));
+  const p = openPanel(box, `<form class="tools"><label class="field search">${ms('bookmark')}<input id="bName" maxlength="60" aria-label="Name for this view" autocomplete="off"></label><button class="btn dark">Save</button><button class="btn" type="button">Cancel</button><small>Kept in this browser. Use Share to send it anywhere else.</small></form>`, 'naming'), i = $('#bName');
+  i.value = viewWords().slice(0, 60); i.focus(); i.select();
+  $('form', p).onsubmit = e => { e.preventDefault(); const n = i.value.trim(); if (!n) return i.focus(); const h = viewHash(); views = [...views.filter(v => v.h !== h), { n, h }]; keepViews(); shutPanel(p); renderBeers(); $('#bSave')?.focus(); toast(`Saved as “${n}”.`); };
+  $('button[type=button]', p).onclick = () => shutPanel(p);
+}
 function renderBeers() {
-  const f = st.beers, S = scoped(), q = f.q.trim().toLowerCase(), band = f.abv == null ? null : ABV[f.abv];
-  const l = S.filter(b => (!q || `${b.name} ${b.brew} ${b.tag} ${b.fam} ${b.brewTagDetail || ''}`.toLowerCase().includes(q)) && (!f.brew || (b.breweryIds || []).includes(f.brew)) && (!f.tag || b.tag === f.tag) && (!f.famx || b.fam === f.famx) && (!f.photo || b.photo === f.photo) && (!f.content || b.content === f.content) && (!band || (b.abvp != null && b.abvp >= band[0] && b.abvp < band[1])) && ((f.lo <= 0 && f.hi >= 100) || (b.score != null && b.score >= f.lo && b.score <= f.hi))).sort(BSORT[f.sort]?.[1] || BSORT.newest[1]);
-  const size = +st.ui.size || 20, pages = Math.max(1, Math.ceil(l.length / size)); f.page = Math.min(f.page, pages - 1);
-  const show = l.slice(f.page * size, (f.page + 1) * size), gal = st.ui.view === 'gallery', n = activeFilters() + (f.famx ? 1 : 0);
-  if ($('#bQ') !== document.activeElement) $('#bQ').value = f.q; $('#bSort').value = f.sort;
-  $('#bMore span:last-child').textContent = n ? `Filters (${n})` : 'Filters';
-  const words = [f.famx, band && band[2].toLowerCase(), (f.lo > 0 || f.hi < 100) && `scoring ${f.lo} to ${f.hi}`, f.brew && D.brewBy.get(f.brew)?.name, f.tag, f.content, f.photo].filter(Boolean);
-  $('#bCount').innerHTML = `<b style="color:var(--text)">${many(l.length, 'beer')}</b>${l.length && scoresOf(l).length ? `, average ${f1(avgOf(l))}` : ''}${words.length ? ` · ${esc(words.join(', '))} <button class="link" id="bClear2">Clear</button>` : ''}`;
+  const f = withQ(st.beers), l = scoped().filter(b => hits(b, f)).sort(BSORT[f.sort]?.[1] || BSORT.newest[1]);
+  const size = +st.ui.size || 20, pages = Math.max(1, Math.ceil(l.length / size)), page = st.beers.page = Math.max(0, Math.min(f.page, pages - 1));
+  const show = l.slice(page * size, (page + 1) * size), gal = st.ui.view === 'gallery', on = active(), any = on.length || f.$q;
+  if ($('#bQ') !== document.activeElement) $('#bQ').value = f.q; $('#bSort').value = BSORT[f.sort] ? f.sort : 'newest';
+  $$('[data-seg=view] button').forEach(b => { const o = b.dataset.v === st.ui.view; b.classList.toggle('active', o); b.setAttribute('aria-pressed', o); });
+  $('#bMore span:last-child').textContent = on.length ? `Filters (${on.length})` : 'Filters';
+  const saved = views.some(v => v.h === viewHash());
+  $('#bCount').innerHTML = `<span><b style="color:var(--text)">${many(l.length, 'beer')}</b>${l.length && scoresOf(l).length ? `, average ${f1(avgOf(l))}` : ''}</span>${any ? `<span class="count-acts">${saved ? '' : `<button class="link" id="bSave">Save this view</button>`}<button class="link" id="bClear2">Clear</button></span>` : ''}`;
+  $('#bOn').hidden = !on.length; $('#bOn').innerHTML = on.map(o => `<button class="tag" data-off="${o.off}" data-v="${esc(o.v || '')}" aria-label="Remove: ${esc(o.t)}">${o.c ? sw(o.c) : ''}${esc(o.t[0].toUpperCase() + o.t.slice(1))}${ms('close')}</button>`).join('');
   $('#bHead').hidden = gal || !l.length; $('#bList').hidden = gal; $('#bGallery').hidden = !gal;
   $$('#bHead button').forEach(b => { const on = b.dataset.a === f.sort || b.dataset.b === f.sort; b.classList.toggle('on', on); b.classList.toggle('asc', f.sort === b.dataset.b); });
   if (gal) { $('#bGallery .empty-note')?.remove(); if (show.length) { keyed($('#bGallery'), show, b => b.id, galleryCard); markShown(); } else $('#bGallery').innerHTML = '<p class="empty-note">No beers match.</p>'; }
   else beerList($('#bList'), show);
-  pager($('#bPager'), f.page, pages, p => { f.page = p; save(); renderBeers(); $('#tab-beers').scrollIntoView({ block: 'start', behavior: motionOff() ? 'auto' : 'smooth' }); });
-  save();
+  if (!l.length && on.length > 1) (gal ? $('#bGallery') : $('#bList')).innerHTML = '<p class="empty-note">No beers match all of that. Take one of the filters above off.</p>';
+  pager($('#bPager'), page, pages, p => { st.beers.page = p; save(); renderBeers(); $('#tab-beers').scrollIntoView({ block: 'start', behavior: motionOff() ? 'auto' : 'smooth' }); });
+  paintViews(); freshPanel(); save();
 }
 function pager(box, page, pages, go) {
   box.hidden = pages < 2;
@@ -1554,45 +2100,69 @@ function pager(box, page, pages, go) {
 const later = (fn, t = 140) => { let id; return () => { clearTimeout(id); id = setTimeout(fn, t); }; };
 function wireBeers() {
   const again = () => { st.beers.page = 0; renderBeers(); }, soon = later(again);
-  const clear = () => { Object.assign(st.beers, BEERS0, { sort: st.beers.sort, famx: '' }); if ($('.more-in')) $('#bPanel .more').innerHTML = filterPanel(); again(); };
+  const clear = () => { st.beers = { ...BEERS0, sort: st.beers.sort }; document.activeElement?.blur?.(); again(); };
   $('#bQ').oninput = e => { st.beers.q = e.target.value; soon(); };
   $('#bSort').onchange = e => { st.beers.sort = e.target.value; again(); };
   $('#bHead').onclick = e => { const b = e.target.closest('button'); if (b) { st.beers.sort = st.beers.sort === b.dataset.a ? b.dataset.b : b.dataset.a; again(); } };
   const setMore = on => { st.ui.more = on; $('#bMore').setAttribute('aria-expanded', on); const p = $('#bPanel .more'); if (on && !p) openPanel($('#bPanel'), filterPanel(), 'more'); else if (!on && p) shutPanel(p); save(); };
   $('#bMore').onclick = () => setMore(!$('#bPanel .more') || !st.ui.more);
   if (st.ui.more) { $('#bPanel').innerHTML = `<div class="more">${filterPanel()}</div>`; $('#bMore').setAttribute('aria-expanded', true); }
-  $('#tab-beers').addEventListener('change', e => { const k = e.target.dataset.f; if (!k) return; st.beers[k] = k === 'abv' ? (e.target.value === '' ? null : +e.target.value) : e.target.value; again(); });
+  $('#tab-beers').addEventListener('change', e => {
+    const k = e.target.dataset.f, a = e.target.dataset.add, v = e.target.value;
+    if (k) { st.beers[k] = v; again(); } else if (a && v) {
+      // A whole family takes in its own styles, so naming one of those as well would say nothing.
+      const now = st.beers[a].filter(x => a !== 'styles' || !(v[0] === 'f' && x[0] === 't' && D.beers.some(b => b.tag === x.slice(2) && b.fam === v.slice(2))) && !(v[0] === 't' && x[0] === 'f' && D.beers.some(b => b.tag === v.slice(2) && b.fam === x.slice(2))));
+      st.beers[a] = [...now.filter(x => x !== v), v]; again();
+    } else if (e.target.type === 'range') { e.target.blur(); freshPanel(); }
+  });
   $('#tab-beers').addEventListener('input', e => {
-    if (e.target.id !== 'bLo' && e.target.id !== 'bHi') return; const lo = $('#bLo'), hi = $('#bHi');
+    const d = e.target.closest('[data-dual]'); if (!d) return; const [lo, hi] = $$('input', d), a = d.dataset.dual === 'a';
     if (+lo.value > +hi.value) { if (e.target === lo) lo.value = hi.value; else hi.value = lo.value; }      // the two never cross
-    lo.style.zIndex = +lo.value > 50 ? 2 : ''; st.beers.lo = +lo.value; st.beers.hi = +hi.value; $('#bRange').textContent = `${lo.value} to ${hi.value}`; soon();
+    lo.style.zIndex = +lo.value > (a ? AMAX / 2 : 50) ? 2 : ''; Object.assign(st.beers, a ? { aLo: +lo.value, aHi: +hi.value } : { lo: +lo.value, hi: +hi.value });
+    if (a) $('#aRange').textContent = abvWords(st.beers); else $('#bRange').textContent = `${lo.value} to ${hi.value}`; soon();
   });
   $('#tab-beers').addEventListener('click', e => {
-    if (e.target.closest('#bClear,#bClear2')) clear();
+    if (e.target.closest('#bClear,#bClear2')) return clear();
+    if (e.target.closest('#bSave')) return nameView();
+    if (e.target.closest('#bShare')) return share(viewWords(), '#beers?' + (() => { const q = new URLSearchParams(viewHash()); if (st.ui.view !== 'list') q.set('view', st.ui.view); return q.toString().replace(/%7C/g, '|').replace(/%3A/g, ':') || 'when=all'; })());
+    const off = e.target.closest('[data-off]'); if (off) { const k = off.dataset.off, i = $$('#bOn .tag').indexOf(off); if (k === 'abv') Object.assign(st.beers, { aLo: 0, aHi: AMAX }); else if (k === 'score') Object.assign(st.beers, { lo: 0, hi: 100 }); else st.beers[k] = Array.isArray(st.beers[k]) ? st.beers[k].filter(x => x !== off.dataset.v) : ''; again(); ($$('#bOn .tag')[Math.max(0, i - 1)] || $('#bMore')).focus({ preventScroll: true }); return; }
+    const v = e.target.closest('[data-view]'); if (v) return openView(views[+v.dataset.view]);
+    const x = e.target.closest('[data-drop]'); if (x) { const [gone] = views.splice(+x.dataset.drop, 1); keepViews(); renderBeers(); $('#bMore').focus({ preventScroll: true }); return toast(`Removed “${gone.n}”.`, 'Put it back', () => { views.splice(+x.dataset.drop, 0, gone); keepViews(); renderBeers(); }); }
     if (e.target.closest('#bOpen')) { if (st.ui.view !== 'list') return; const rows = $$('#bList>.item>.lrow'), open = rows.some(r => !r.parentElement.classList.contains('is-open')); holdMotion = rows.length > 25; rows.forEach(r => toggleBeer(r, open)); holdMotion = false; $('#bOpen').textContent = open ? 'Close all' : 'Open all on this page'; }
   });
 }
-function goBeers({ lo = 0, hi = 100, abv = null, tag = '', fam = '', brew = '' }) {
-  Object.assign(st.beers, BEERS0, { lo, hi, abv, tag, brew, famx: fam, sort: 'best' });
-  setTab('beers'); if ($('#bPanel .more')) $('#bPanel .more').innerHTML = filterPanel(); renderBeers(); scrollTo({ top: 0, behavior: 'auto' });
+/* From a chart: `abv` is one of its strength bands. */
+const BAND = [[0, .5], [.6, 3.9], [4, 4.9], [5, 5.9], [6, 6.9], [7, 8.9], [9, AMAX]];
+function goBeers({ lo = 0, hi = 100, abv = null, tag = '', fam = '', brew = '', from = '' }) {
+  const [aLo, aHi] = abv == null ? [0, AMAX] : BAND[abv];
+  st.beers = { ...BEERS0, lo, hi, aLo, aHi, styles: tag ? ['t:' + tag] : fam ? ['f:' + fam] : [], brews: brew ? [brew] : [], lands: from ? [from] : [], sort: 'best' };
+  document.activeElement?.blur?.(); setTab('beers'); renderBeers(); scrollTo({ top: 0, behavior: 'auto' });
 }
 
 /* ═══ BREWERIES AND STYLES ═══ rows that open onto more rows. */
 const slider = (id, label, max, v, show) => field(label, `<input type="range" id="${id}" min="${id.endsWith('Min') ? 1 : 0}" max="${max}" value="${v}" aria-label="${label}">`, `<span id="${id}V">${show(v)}</span>`);
 const minWord = v => v < 2 ? 'any number' : `${v} or more`, avgWord = v => v ? `${v} or more` : 'any score';
 const rangeSpan = (s, c) => { const X = v => Math.max(0, Math.min(100, (v - 30) / 70 * 100)); return s.length < 5 ? `<span class="rng" style="--c:${c}">${s.map(v => `<span class="dot" style="left:${X(v)}%;position:absolute"></span>`).join('')}</span>` : `<span class="rng" style="--c:${c}"><i style="left:${X(quant(s, .05))}%;width:${X(quant(s, .95)) - X(quant(s, .05))}%"></i><b style="left:${X(quant(s, .25))}%;width:${X(quant(s, .75)) - X(quant(s, .25))}%"></b><u style="left:${X(quant(s, .5))}%"></u></span>`; };
-LAYOUT.breweries = () => `${chartCard('safe', 'Your safest bets', { body: '<div class="range-rows" id="safe"></div><div class="range-axis"><div id="safeAxis"></div></div>' })}
+/* The brewery and style tabs hold more than a list, so each has its own row of views. */
+const VIEWS = { breweries: [['list', 'List', 'format_list_bulleted'], ['map', 'Map', 'map'], ['compare', 'Compare', 'compare_arrows']], styles: [['list', 'List', 'format_list_bulleted'], ['compare', 'Compare', 'compare_arrows']] };
+const viewBar = t => { const k = t === 'styles' ? 'sv' : 'bv'; return `<div class="view-bar">${seg(k, VIEWS[t].map(([v, n, i]) => [v, ms(i) + n]), st.ui[k])}<button class="btn" data-share-tab>${ms('ios_share')}Share</button></div>`; };
+function showView(t) { const v = st.ui[t === 'styles' ? 'sv' : 'bv']; closeSide(); $$(`#tab-${t}>[data-pane]`).forEach(p => { p.hidden = p.dataset.pane !== v; }); (t === 'styles' ? renderStyles : renderBreweries)(); }
+function setView(t, v) { const k = t === 'styles' ? 'sv' : 'bv'; st.ui[k] = v; if (st.tab !== t) { stale.add(t); setTab(t); } $$(`#tab-${t} [data-seg="${k}"] button`).forEach(b => { const o = b.dataset.v === v; b.classList.toggle('active', o); b.setAttribute('aria-pressed', o); }); showView(t); }
+const pane = (t, v, html) => `<div data-pane="${v}"${st.ui[t === 'styles' ? 'sv' : 'bv'] === v ? '' : ' hidden'}>${html}</div>`;
+addEventListener('click', e => { if (e.target.closest?.('[data-share-tab]')) share(document.title); });
+LAYOUT.breweries = () => viewBar('breweries') + pane('breweries', 'map', '<div id="bmap"></div>') + pane('breweries', 'compare', '<div id="cmpBrew"></div>') + pane('breweries', 'list', `${chartCard('safe', 'Your safest bets', { body: '<div class="range-rows" id="safe"></div><div class="range-axis"><div id="safeAxis"></div></div>' })}
 <div class="card list"><div class="tools"><label class="field search">${ms('search')}<input id="wQ" type="search" placeholder="Search breweries and places" aria-label="Search breweries" autocomplete="off"></label></div>
   <div class="more"><div class="more-in">${slider('wMin', 'Beers', 40, st.brews.min, minWord)}${slider('wAvg', 'Average score', 100, st.brews.avg, avgWord)}<div class="f dlinks" style="margin:0"><button class="btn" id="wOpen">Open all on this page</button><button class="btn" id="wClear">Clear</button></div></div></div>
   <div class="count-line" id="wCount"></div>
   <div class="lhead g-brew" id="wHead">${[['name', 'Brewery', ''], ['loc', 'Place', 'h-loc'], ['n', 'Beers', ''], ['spread', 'Scores, 30 to 100', 'h-rng'], ['avg', 'Average', '']].map(([k, n, c]) => `<button data-s="${k}" class="${c}" ${k === 'n' || k === 'avg' ? 'style="justify-self:end"' : ''}>${n}${ms('arrow_downward')}</button>`).join('')}</div>
-  <div id="wList"></div><div class="pager" id="wPager"></div></div>`;
+  <div id="wList"></div><div class="pager" id="wPager"></div></div>`);
 function brewStats(S) {
   const m = new Map(); S.forEach(b => b.brews.forEach(w => m.has(w.id) ? m.get(w.id).l.push(b) : m.set(w.id, { w, l: [b] })));
   return [...m.values()].map(o => { const s = scoresOf(o.l).sort(asc); return { ...o, s, n: o.l.length, avg: mean(s), spread: s.length > 1 ? quant(s, .75) - quant(s, .25) : 0 }; });
 }
 const PER = 40;
 function renderBreweries() {
+  save(); if (st.ui.bv === 'map') return renderMap(); if (st.ui.bv === 'compare') return renderCompare('brew');
   const f = st.brews, all = brewStats(scoped()), q = f.q.trim().toLowerCase();
   const need = all.filter(o => o.s.length >= 5).length >= 6 ? 5 : 3, safe = all.filter(o => o.s.length >= need).sort((a, b) => quant(b.s, .25) - quant(a.s, .25)).slice(0, 12);
   if (safe.length) { $('#safe .empty-note')?.remove(); ranges($('#safe'), $('#safeAxis'), safe.map(o => ({ k: o.w.id, name: o.w.name, c: 'var(--ctx)', s: o.s })), nf, [Math.min(50, Math.floor(Math.min(...safe.map(o => quant(o.s, .05))) / 10) * 10), 100], { zero: avgOf(scoped()), click: id => goBrewery(id) }); }
@@ -1618,12 +2188,13 @@ function renderBreweries() {
 const cleanText = s => String(s || '').replace(/<[^>]*>/g, '').split('\n').filter(x => !/^\s*(📍|🔗|📸)/u.test(x)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 function brewPanel(o) {
   const w = o.w, site = niceUrl(w.website), page = niceUrl(w.ipaokayLink), ig = String(w.instagram || '').replace(/^@/, '').trim();
-  return `<div class="acc-in">${cleanText(w.summary) ? `<p class="brew-sum">${esc(cleanText(w.summary))}</p>` : ''}<div class="dlinks" style="margin:0 0 14px">${w.location ? `<span class="btn">${ms('location_on')}${esc(w.location)}</span>` : ''}${site ? `<a class="btn" href="${esc(site)}" target="_blank" rel="noopener">${ms('language')}Website</a>` : ''}${ig ? `<a class="btn" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">${ms('photo_camera')}@${esc(ig)}</a>` : ''}${page ? `<a class="btn" href="${esc(page)}" target="_blank" rel="noopener">${ms('open_in_new')}On IPAokay</a>` : ''}${w.affiliate ? `<span class="btn">${ms('handshake')}Affiliate</span>` : ''}<a class="btn" href="${notionUrl(w.id)}" target="_blank" rel="noopener">${ms('edit_note')}Open in Notion</a></div><div data-beers></div></div>`;
+  return `<div class="acc-in">${cleanText(w.summary) ? `<p class="brew-sum">${esc(cleanText(w.summary))}</p>` : ''}<div class="dlinks" style="margin:0 0 14px">${w.location ? `<span class="btn">${ms('location_on')}${esc(w.location)}</span>` : ''}${site ? `<a class="btn" href="${esc(site)}" target="_blank" rel="noopener">${ms('language')}Website</a>` : ''}${ig ? `<a class="btn" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">${ms('photo_camera')}@${esc(ig)}</a>` : ''}${page ? `<a class="btn" href="${esc(page)}" target="_blank" rel="noopener">${ms('open_in_new')}On IPAokay</a>` : ''}${w.affiliate ? `<span class="btn">${ms('handshake')}Affiliate</span>` : ''}<a class="btn" href="${notionUrl(w.id)}" target="_blank" rel="noopener">${ms('edit_note')}Open in Notion</a><button class="btn" data-versus="${esc(w.id)}">${ms('compare_arrows')}Compare</button></div><div data-beers></div></div>`;
 }
 function fillBeers(box, list, all) { beerList(box, byScore(list).slice(0, 15)); if (list.length > 15) { box.insertAdjacentHTML('afterend', `<div class="dlinks"><button class="btn" data-all>See all ${list.length} in Beers</button></div>`); box.nextElementSibling.onclick = all; } }
 function toggleHost(row, open) {
   const item = row.parentElement, isOpen = item.classList.contains('is-open'); if (open === isOpen) return;
   item.classList.toggle('is-open', !isOpen); $('.lname', row).setAttribute('aria-expanded', !isOpen);
+  if (row.dataset.host === 'brew') { openBrew = isOpen ? (openBrew === item.dataset.k ? '' : openBrew) : item.dataset.k; address(); }
   if (isOpen) return shutPanel($(':scope>.acc', item));
   const o = item.$o, kind = row.dataset.host, p = document.createElement('div'); p.className = 'acc';
   if (kind === 'brew') { p.innerHTML = brewPanel(o); fillBeers($('[data-beers]', p), o.l, () => goBeers({ brew: o.w.id })); }
@@ -1636,19 +2207,20 @@ function goBrewery(id) {
   Object.assign(st.brews, BREWS0);
   if (!scoped().some(b => (b.breweryIds || []).includes(id))) { st.period = 'all'; st.fam = 'all'; paintScope(); stale = new Set(TABS.map(t => t.k)); }
   const l = brewStats(scoped()).sort((a, b) => b.n - a.n || a.w.name.localeCompare(b.w.name)), at = l.findIndex(o => o.w.id === id);
-  if (at < 0) return; st.brews.page = Math.floor(at / PER); setTab('breweries'); renderBreweries();
+  if (at < 0) return; st.brews.page = Math.floor(at / PER); setView('breweries', 'list');
   const row = $(`#wList>[data-k="${CSS.escape(id)}"]>.lrow`); if (!row) return;
-  toggleHost(row, true); requestAnimationFrame(() => scrollTo({ top: row.getBoundingClientRect().top + scrollY - $('.header').offsetHeight - 14, behavior: motionOff() ? 'auto' : 'smooth' }));
+  toggleHost(row, true); openBrew = id; address(); requestAnimationFrame(() => scrollTo({ top: row.getBoundingClientRect().top + scrollY - $('.header').offsetHeight - 14, behavior: motionOff() ? 'auto' : 'smooth' }));
 }
-LAYOUT.styles = () => `<div class="card list"><div class="tools"><label class="field search">${ms('search')}<input id="sQ" type="search" placeholder="Search styles" aria-label="Search styles" autocomplete="off"></label>
+LAYOUT.styles = () => viewBar('styles') + pane('styles', 'compare', '<div id="cmpStyle"></div>') + pane('styles', 'list', `<div class="card list"><div class="tools"><label class="field search">${ms('search')}<input id="sQ" type="search" placeholder="Search styles" aria-label="Search styles" autocomplete="off"></label>
   <select class="field" id="sSort" aria-label="Sort styles"><option value="avg">Highest average</option><option value="n">Most beers</option><option value="spread">Most reliable</option><option value="name">Name, A to Z</option></select></div>
   <div class="more"><div class="more-in">${slider('sMin', 'Beers', 60, st.styles.min, minWord)}${slider('sAvg', 'Average score', 100, st.styles.avg, avgWord)}<div class="f dlinks" style="margin:0"><button class="btn" id="sOpen">Open all</button><button class="btn" id="sClear">Clear</button></div></div></div>
-  <div class="count-line" id="sCount"></div><div class="lhead g-style"><span>Style</span><span>Beers</span><span class="h-rng">Scores, 30 to 100</span><span style="justify-self:end">Average</span></div><div id="sList"></div></div>`;
+  <div class="count-line" id="sCount"></div><div class="lhead g-style"><span>Style</span><span>Beers</span><span class="h-rng">Scores, 30 to 100</span><span style="justify-self:end">Average</span></div><div id="sList"></div></div>`);
 function styleRows(box, rows, kind) {
   const tot = scoped().length;
   keyed(box, rows, o => o.k, o => `<div class="item"><div class="lrow g-style" data-host="${kind}"><button class="lname" aria-expanded="false"><span class="ms chev" aria-hidden="true">chevron_right</span>${sw(famVar(o.fam))}<span class="t">${esc(o.k)}</span></button><span class="lmeta n"></span><span class="h-rng"></span><span class="num"><b></b></span></div></div>`, (e, o) => { e.$o = o; const r = $(':scope>.lrow', e); $('.n', r).textContent = `${nf(o.n)}, ${pct(o.n, tot)}`; $('.h-rng', r).innerHTML = rangeSpan(o.s, famVar(o.fam)); $('.num b', r).textContent = o.avg == null ? 'n/a' : f1(o.avg); });
 }
 function renderStyles() {
+  save(); if (st.ui.sv === 'compare') return renderCompare('style');
   const f = st.styles, q = f.q.trim().toLowerCase(), S = scoped(), mk = (k, l) => { const s = scoresOf(l).sort(asc); return { k, l, s, n: l.length, avg: mean(s), fam: l[0].fam, spread: s.length > 1 ? quant(s, .75) - quant(s, .25) : 999 }; };
   const by = { avg: (a, b) => (b.avg ?? -1) - (a.avg ?? -1), n: (a, b) => b.n - a.n, spread: (a, b) => a.spread - b.spread, name: (a, b) => a.k.localeCompare(b.k) }[f.sort], ok = o => o.n >= f.min && (f.avg <= 0 || (o.avg ?? 0) >= f.avg);
   const fams = [...groupBy(S, b => b.fam)].map(([k, l]) => { const o = mk(k, l); o.tags = [...groupBy(l, b => b.tag)].map(([t, x]) => mk(t, x)).filter(t => ok(t) && (!q || t.k.toLowerCase().includes(q) || k.toLowerCase().includes(q))).sort(by); return o; }).filter(o => o.tags.length || (ok(o) && (!q || o.k.toLowerCase().includes(q)))).sort(by);
@@ -1682,14 +2254,14 @@ function wireLists() {
 let backTo = null;
 const lock = () => { document.documentElement.style.overflow = 'hidden'; }, unlock = () => { document.documentElement.style.overflow = ''; };
 function openModal(id, focus) { backTo = document.activeElement; hideTip(); const m = $('#' + id); m.classList.remove('closing'); m.classList.add('open'); lock(); (focus || $('button', m))?.focus({ preventScroll: true }); }
-function closeModal(id) { const m = $('#' + id); if (!m.classList.contains('open')) return; shut(m); unlock(); backTo?.isConnected && backTo.focus({ preventScroll: true }); if (id === 'chartModal') { bigChart?.destroy(); bigChart = null; } }
+function closeModal(id) { const m = $('#' + id); if (!m.classList.contains('open')) return; shut(m); unlock(); backTo?.isConnected && backTo.focus({ preventScroll: true }); if (id === 'chartModal') { bigChart?.destroy(); bigChart = null; } if (id === 'beerModal') { onBeer = ''; address(); } }
 /* The photo itself travels from the card to the window. */
 function openBeer(id, img, el) {
   if (wide.matches) return openSide(id, img, el);
-  const b = D.byId.get(id); if (!b) return; const box = $('#beerModal .modal'), from = img?.isConnected && !motionOff() ? img.parentElement.getBoundingClientRect() : null;
+  const b = D.byId.get(id); if (!b) return; onBeer = id; const box = $('#beerModal .modal'), from = img?.isConnected && !motionOff() ? img.parentElement.getBoundingClientRect() : null;
   box.classList.toggle('from-photo', !!from);
   box.innerHTML = `<div class="modal-bar"><span class="lbl" style="margin-right:auto">${esc(b.fam)}</span><button class="icon-btn" data-close aria-label="Close">${ms('close')}</button></div><div class="modal-body">${beerDetail(b, 'h3')}</div>`;
-  openModal('beerModal', $('[data-close]', box)); growIn($('.detail', box), 900);
+  openModal('beerModal', $('[data-close]', box)); address(); growIn($('.detail', box), 900);
   if (!from) return;
   const ph = $('.photo', box), to = ph.getBoundingClientRect(), s = from.width / to.width;
   ph.style.position = 'relative'; ph.style.zIndex = 2;
@@ -1724,7 +2296,7 @@ function fillSide(b) { $('.side-fam', side).textContent = b.fam; const box = $('
 function openSide(id, img, el) {
   const b = D.byId.get(id); if (!b) return; if (shown === id && el) return closeSide();
   const first = !shown, from = img?.isConnected && !motionOff() ? img.parentElement.getBoundingClientRect() : null;
-  hideTip(); $$('.fly').forEach(f => f.remove()); shown = id; sideList = el ? (el.closest('.item') || el).parentElement : null;
+  hideTip(); $$('.fly').forEach(f => f.remove()); shown = onBeer = id; address(); sideList = el ? (el.closest('.item') || el).parentElement : null;
   if (first) {
     side.getAnimations().forEach(a => a.cancel()); side.hidden = false; side.style.top = $('.header').getBoundingClientRect().bottom + 'px';
     side.innerHTML = `<div class="modal-bar"><span class="lbl side-fam"></span><button class="icon-btn" data-step="-1" aria-label="Previous beer" data-tip="Previous|Left arrow key">${ms('arrow_back')}</button><button class="icon-btn" data-step="1" aria-label="Next beer" data-tip="Next|Right arrow key">${ms('arrow_forward')}</button><button class="icon-btn" data-side-close aria-label="Close">${ms('close')}</button></div><div class="side-body"></div>`;
@@ -1741,7 +2313,7 @@ function openSide(id, img, el) {
   fly.animate([{ transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})` }, { transform: 'none' }], SLIDE).finished.catch(() => {}).then(() => { fly.remove(); ph.style.visibility = ''; });
 }
 function closeSide(now) {
-  if (!shown) return; const el = sideRows().find(isShown), held = side.contains(document.activeElement); shown = null; $$('.fly').forEach(f => f.remove()); markShown(); makeRoom(false);
+  if (!shown) return; const el = sideRows().find(isShown), held = side.contains(document.activeElement); shown = null; onBeer = ''; address(); $$('.fly').forEach(f => f.remove()); markShown(); makeRoom(false);
   if (held && el?.offsetParent) ($('.lname', el) || el).focus({ preventScroll: true });
   const gone = () => { if (!shown) { side.hidden = true; side.innerHTML = ''; } };
   if (now || motionOff()) return gone();
@@ -1774,7 +2346,7 @@ function openFig(id) {
 }
 $$('.modal-back').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m.id); }));
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!$('.modal-back.open,.sheet.open')) closeSide(); closeModal('beerModal'); closeModal('chartModal'); closeSheets(); hideTip(); }
+  if (e.key === 'Escape') { if (!$('.modal-back.open,.sheet.open')) closeSide(); closeModal('beerModal'); closeModal('chartModal'); closeModal('logModal'); closeSheets(); hideTip(); }
   if (shown && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !$('.modal-back.open,.sheet.open') && !e.target.closest?.('input,select,textarea')) { e.preventDefault(); stepSide(e.key === 'ArrowLeft' ? -1 : 1); }
   if (e.key === 'Tab') { const m = $('.modal-back.open .modal'); if (!m) return; const f = $$('button,a[href],input,select', m).filter(x => x.offsetParent && !x.disabled); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } }
 });
@@ -1786,12 +2358,12 @@ function paintScope() {
   if (!D) return; const p = period(); st.period = p.k; const yr = p.year || D.years.at(-1), bar = $('#yearBar');
   const inP = b => p.k === 'all' || (b.t >= p.start && b.t < p.end + (p.live ? DAY : 0)), n = groupBy(D.beers.filter(b => st.tab === 'queue' || inP(b)), b => b.g);
   bar.innerHTML = `<button class="year-all${p.k === 'all' ? ' active' : ''}" data-p="all">All time</button><button class="year-all${p.k === '12m' ? ' active' : ''}" data-p="12m">12 months</button><div class="year-ctl${p.year ? ' active' : ''}"><button class="year-arrow" data-step="-1" aria-label="The year before"${p.year && !D.years.includes(yr - 1) ? ' disabled' : ''}>‹</button><button class="year-label" data-p="${yr}">${yr}</button><button class="year-arrow" data-step="1" aria-label="The year after"${!D.years.includes(yr + 1) ? ' disabled' : ''}>›</button></div>`;
-  const q = st.tab === 'queue'; bar.hidden = $('#scopeSep').hidden = q;
+  const q = st.tab === 'queue', rv = st.tab === 'review'; bar.hidden = $('#scopeSep').hidden = q || rv; $('#typeBar').hidden = rv; $('#scopeChip').disabled = rv;
   const chips = [['all', 'All', 'var(--text)'], ...GROUPS.map(g => [g.k, groupName(g.k), `var(${g.v})`])];
   const paint = (box, cls) => { if (box.children.length !== chips.length) box.innerHTML = chips.map(([k, l, c]) => `<button class="${cls}" data-fam="${esc(k)}" style="--c:${c}">${k === 'all' ? '' : sw(c)}${esc(l)}</button>`).join(''); [...box.children].forEach((b, i) => { const on = chips[i][0] === st.fam; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); b.classList.toggle('none', i > 0 && !n.get(chips[i][0])); }); };
   paint($('#typeBar'), 'type-btn');
   const word = { all: 'All time', '12m': 'Last 12 months' }[p.k] || p.label;
-  $('#scopeChip').innerHTML = `<b>${q ? 'The queue' : word}</b><span class="f">${st.fam === 'all' ? 'all styles' : esc(groupName(st.fam))}</span>${ms('expand_more')}`;
+  $('#scopeChip').innerHTML = rv ? '<b>Year in review</b>' : `<b>${q ? 'The queue' : word}</b><span class="f">${st.fam === 'all' ? 'all styles' : esc(groupName(st.fam))}</span>${ms('expand_more')}`;
   $('#scopeSheet').innerHTML = `${q ? '' : `<div class="sheet-sec"><div class="sheet-lbl">Period</div><div class="sheet-chips">${PERIODS().map(([k, l]) => `<button data-p="${k}" class="${k === p.k ? 'active' : ''}">${l}</button>`).join('')}</div></div>`}<div class="sheet-sec"><div class="sheet-lbl">Style</div><div class="sheet-chips" id="sheetFam"></div></div><button class="sheet-done" data-done>Done</button>`;
   paint($('#sheetFam'), '');
 }
@@ -1801,7 +2373,7 @@ function setScope({ period: p, fam: f }) {
   paintScope(); slideInk(a, $('#typeBar .active')); $('#typeBar .active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   stale = new Set(TABS.map(t => t.k)); draw(); save();
 }
-const RENDER = { summary: renderSummary, charts: renderCharts, queue: renderQueue, beers: renderBeers, breweries: renderBreweries, styles: renderStyles };
+const RENDER = { summary: renderSummary, charts: renderCharts, queue: renderQueue, beers: renderBeers, breweries: renderBreweries, styles: renderStyles, review: () => renderReview() };
 function draw() {
   if (!D || !stale.has(st.tab)) return; const el = $('#tab-' + st.tab), first = !el.dataset.made;
   if (first) { el.innerHTML = LAYOUT[st.tab](); el.dataset.made = 1; wire ||= wireLists(); wire[st.tab]?.(); if (!motionOff()) setTimeout(() => $$('.stagger', el).forEach(s => s.classList.remove('stagger')), 900); }
@@ -1809,13 +2381,13 @@ function draw() {
 }
 function setTab(k) {
   if (k === st.tab && $('#tab-' + k).classList.contains('active')) return;
-  closeSide();
+  closeSide(); openBrew = '';
   const i = TABS.findIndex(t => t.k === st.tab), j = TABS.findIndex(t => t.k === k), from = $('.tab-btn.active'), to = $(`[data-tab="${k}"]`), el = $('#tab-' + k), first = !el.dataset.made;
   from?.classList.remove('active'); from?.removeAttribute('aria-current'); to.classList.add('active'); to.setAttribute('aria-current', 'page'); slideInk(from, to);
   to.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   $$('.tab-content').forEach(t => t.classList.remove('active', 'from-left', 'from-right'));
   st.tab = k; el.classList.add('active'); if (!first || j > 2) el.classList.add(j > i ? 'from-right' : 'from-left');
-  history.replaceState(null, '', '#' + k); scrollTo(0, 0); hideTip(); paintScope(); draw(); save();
+  scrollTo(0, 0); hideTip(); paintScope(); draw(); save();
 }
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
 $('#tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const t = TABS[(TABS.findIndex(x => x.k === st.tab) + d + TABS.length) % TABS.length]; setTab(t.k); $(`[data-tab="${t.k}"]`).focus(); };
@@ -1853,17 +2425,21 @@ function setTheme(t) {
 systemDark.addEventListener('change', () => { if (chosen() === 'system') repaint(); });
 function paintSettings() {
   $('#settingsSheet').innerHTML = `<div class="sheet-sec"><div class="sheet-lbl">Theme</div><div class="sheet-chips">${[['system', 'System', 'contrast'], ['light', 'Light', 'light_mode'], ['dark', 'Dark', 'dark_mode']].map(([k, n, i]) => `<button data-theme-set="${k}" class="${chosen() === k ? 'active' : ''}" aria-pressed="${chosen() === k}" style="flex:1">${ms(i)}${n}</button>`).join('')}</div></div>
-  <div class="sheet-sec"><div class="sheet-lbl">Data</div><button class="sheet-row" data-sync>${ms('sync')}Sync from Notion<small>${D ? 'last ' + ago(D.syncedAt) : ''}</small></button><a class="sheet-row" href="https://ipaokay.co.uk" target="_blank" rel="noopener">${ms('open_in_new')}Open ipaokay.co.uk</a></div><button class="sheet-done" data-done>Done</button>`;
+  <div class="sheet-sec"><div class="sheet-lbl">Data</div><button class="sheet-row" data-sync>${ms('sync')}Sync from Notion<small>${D ? 'last ' + ago(D.syncedAt) : ''}</small></button><button class="sheet-row" data-log>${ms('history')}What changed</button><a class="sheet-row" href="https://ipaokay.co.uk" target="_blank" rel="noopener">${ms('open_in_new')}Open ipaokay.co.uk</a></div><button class="sheet-done" data-done>Done</button>`;
 }
 $('#settingsBtn').onclick = e => { paintSettings(); openSheet('settingsSheet', e.currentTarget); };
-$('#settingsSheet').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.themeSet) { closeSheets(); setTimeout(() => setTheme(b.dataset.themeSet), motionOff() ? 0 : 170); } else if (b.hasAttribute('data-sync')) { closeSheets(); sync(); } else closeSheets(); };
+$('#settingsSheet').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.themeSet) { closeSheets(); setTimeout(() => setTheme(b.dataset.themeSet), motionOff() ? 0 : 170); } else if (b.hasAttribute('data-sync')) { closeSheets(); sync(); } else if (b.hasAttribute('data-log')) { closeSheets(); openLog(); } else closeSheets(); };
 
 /* ═══ LOADING AND SYNCING ═══ */
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove('on'), Math.min(15000, Math.max(3500, msg.length * 60))); }
-function stamp(text) { $('#lastUpdated').textContent = text || (D ? 'Synced ' + ago(D.syncedAt) : ''); }
+function toast(msg, label, act) {
+  const t = $('#toast'); t.textContent = msg; t.classList.toggle('has-act', !!label);
+  if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { t.classList.remove('on'); act(); }; t.append(b); }
+  t.classList.add('on'); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove('on'), Math.min(15000, Math.max(label ? 7000 : 3500, msg.length * 60)));
+}
+function stamp(text) { const e = $('#lastUpdated'); e.textContent = text || (D ? 'Synced ' + ago(D.syncedAt) : ''); }
 function showEmpty(title, text) {
   document.body.classList.remove('is-loading'); $('#empty').hidden = false; $$('.tab-content').forEach(t => t.classList.remove('active'));
-  $('#empty').innerHTML = `<p><b>${title}</b></p><p>${text}</p><button class="btn" data-sync-now>${ms('sync')}Sync now</button>`; $('[data-sync-now]').onclick = sync;
+  $('#empty').innerHTML = `<p><b>${title}</b></p><p>${text}</p><button class="btn" data-sync-now>${ms('sync')}Sync now</button>`; $('[data-sync-now]').onclick = () => sync();
 }
 async function load() {
   let raw;
@@ -1875,49 +2451,113 @@ async function load() {
   const had = D ? new Set(D.byId.keys()) : null; D = prepare(raw);
   if (!D.beers.length) return showEmpty('No beers here yet', 'The last sync found no beers in Notion.');
   if (had) D.beers.forEach(b => { if (!had.has(b.id)) freshIds.add(b.id); });
-  document.body.classList.remove('is-loading'); $('#empty').hidden = true; stale = new Set(TABS.map(t => t.k));
+  document.body.classList.remove('is-loading'); $('#empty').hidden = true; stale = new Set(TABS.map(t => t.k)); paintHeld();
   $('#tab-' + st.tab).classList.add('active'); if (st.fam !== 'all' && !GROUPS.some(g => g.k === st.fam)) st.fam = 'all';
   paintScope(); stamp(); draw();
   if (shown) { if (D.byId.has(shown)) { fillSide(D.byId.get(shown)); markShown(); } else closeSide(true); }
+  if (!had) arrive(); address();
   return true;
 }
+/* What an address asked for beyond a tab. */
+let asked = {};
+function arrive() {
+  const { beer, brewery } = asked; asked = {};
+  if (beer) { const id = D.byId.has(beer) ? beer : [...D.byId.keys()].find(k => k.replace(/-/g, '') === beer.replace(/-/g, '')); if (id) openBeer(id); else toast('That beer is not in the diary. It may have been removed.'); }
+  if (brewery) { if (D.brewBy.has(brewery)) goBrewery(brewery); else toast('That brewery is not in the diary. It may have been removed.'); }
+}
+addEventListener('hashchange', () => {      // a link opened in a page that is already up
+  if (!D || location.hash === hashNow()) return; const was = st.tab; asked = readAddress(); const to = st.tab; st.tab = was;
+  closeModal('beerModal'); closeSide(true); paintScope(); stale = new Set(TABS.map(t => t.k));
+  for (const [t, k] of [['breweries', 'bv'], ['styles', 'sv']]) if ($('#tab-' + t).dataset.made) $$(`#tab-${t}>[data-pane]`).forEach(p => { p.hidden = p.dataset.pane !== st.ui[k]; }), $$(`[data-seg="${k}"] button`).forEach(b => b.classList.toggle('active', b.dataset.v === st.ui[k]));
+  if (to !== was) setTab(to); else draw(); arrive(); address();
+});
 let syncing = false;
-async function sync() {
+const list2 = l => l.filter(Boolean).join(' and '), upper = s => s[0].toUpperCase() + s.slice(1);
+/* `quiet` is the page doing it by itself: it says nothing unless something is new. `force`
+   accepts a sync that was held back for looking wrong. */
+async function sync({ quiet = false, force = false } = {}) {
   if (syncing) return; syncing = true;
   const btn = $('#syncBtn'), bar = $('#syncBar'), go = p => { bar.style.transform = `scaleX(${p})`; };
   btn.disabled = true; btn.classList.add('spinning'); $('#logoSquare').classList.add('lapping'); go(.08); bar.classList.add('show');
-  const was = { b: D?.beers.length || 0, w: D?.brewBy.size || 0 }; freshIds = new Set();
+  const was = { b: D?.beers.length || 0, w: D?.brewBy.size || 0 }; freshIds = new Set(); let done = false;
   try {
-    let cached = 0, body = null, left0 = 0;
+    let cached = 0, body = null, left0 = 0, changed = 0;
     // Notion's photo links expire, so photos are copied over a batch at a time. Keep asking
     // until they are all in, or until a round makes no progress.
     for (let round = 1; round <= 40; round++) {
       stamp(round === 1 ? 'Syncing…' : `Fetching photos, ${cached} so far`);
-      const r = await fetch('/api/sync', { method: 'POST' }); body = await r.json().catch(() => ({ error: `the server answered ${r.status}` }));
+      const r = await fetch('/api/sync' + (force && round === 1 ? '?force=1' : ''), { method: 'POST' }); body = await r.json().catch(() => ({ error: `the server answered ${r.status}` }));
+      if (body.held) { await load(); if (!quiet) { toast('That sync looked wrong, so nothing was changed.'); scrollTo({ top: 0 }); } return; }
       if (!r.ok) throw new Error(body.error || 'Sync failed');
-      cached += body.imagesCachedThisRun; left0 ||= (body.imagesRemaining || 0) + body.imagesCachedThisRun; go(left0 ? .3 + .65 * (1 - (body.imagesRemaining || 0) / left0) : .95);
+      if (body.recent) { await load(); if (!quiet) toast(`Synced less than a minute ago. You can sync again in ${many(body.retryInSeconds || 60, 'second')}.`); return; }
+      cached += body.imagesCachedThisRun; changed += body.changes?.beers?.changed || 0; left0 ||= (body.imagesRemaining || 0) + body.imagesCachedThisRun; go(left0 ? .3 + .65 * (1 - (body.imagesRemaining || 0) / left0) : .95);
       const top = scrollY; await load(); scrollTo(0, top);
       if (!body.imagesRemaining || !body.imagesCachedThisRun) break;
     }
+    done = true;
     const nb = (D?.beers.length || 0) - was.b, nw = (D?.brewBy.size || 0) - was.w, left = body.imagesRemaining || 0, d = body.diagnostics;
-    const add = [nb > 0 && many(nb, 'new beer'), nw > 0 && many(nw, 'new brewery', 'new breweries')].filter(Boolean).join(' and ');
-    let msg = `${add ? add[0].toUpperCase() + add.slice(1) + '. ' : 'Up to date. '}${nf(body.totals.beers)} beers and ${nf(body.totals.breweries)} breweries${cached ? `, ${many(cached, 'photo')} added` : ''}${left ? `. ${many(left, 'photo')} still to fetch, so sync again` : ''}.`;
+    const add = list2([nb > 0 && many(nb, 'new beer'), nw > 0 && many(nw, 'new brewery', 'new breweries')]), edits = changed ? many(changed, 'beer') + ' changed' : '';
+    let msg = `${add || edits ? upper([add, edits].filter(Boolean).join(', ')) + '. ' : 'Up to date. '}${nf(body.totals.beers)} beers and ${nf(body.totals.breweries)} breweries${cached ? `, ${many(cached, 'photo')} added` : ''}${left ? `. ${many(left, 'photo')} still to fetch, so sync again` : ''}.`;
     if (d?.r2NotBound) msg += ' The photo store (R2 bucket “DASH_IMAGES”) is not bound to this Pages project. Check Settings, then Functions.';
     else if (d?.noImageUrlsFound) msg += ` No photo links were found: the “Image” property is of type “${d.imagePropertyType || 'missing'}”. Properties found: ${(d.beerPropertyNames || []).join(', ')}.`;
     else if (d?.timeBudgetExceededBeforeImages) msg += ' Notion took too long for photos to be fetched as well. Sync again.';
     else if (d?.stoppedOnTimeBudget) msg += ' It stopped early to stay inside the time limit. Sync again to carry on.';
     else if (d?.imageErrors?.length) msg += ' Errors: ' + d.imageErrors.join(' | ');
-    go(1); toast(msg);
-  } catch (e) { toast('The sync failed: ' + e.message); }
-  finally { syncing = false; btn.disabled = false; btn.classList.remove('spinning'); $('#logoSquare').classList.remove('lapping'); stamp(); setTimeout(() => { bar.classList.remove('show'); setTimeout(() => go(0), 320); }, 500); }
+    go(1); const news = body.changes || add || edits; if (!quiet || news) toast(msg, news && D.log.length ? 'See what changed' : '', openLog);
+  } catch (e) { if (!quiet) toast('The sync failed: ' + e.message); }
+  finally { syncing = false; btn.disabled = false; btn.classList.remove('spinning'); $('#logoSquare').classList.remove('lapping'); stamp(); setTimeout(() => { bar.classList.remove('show'); setTimeout(() => go(0), 320); }, 500); if (done) askSite(true); }
 }
-$('#syncBtn').onclick = sync;
-addEventListener('click', e => { if (e.target.closest?.('#pourBack')) setScope({ fam: 'all' }); if (e.target.closest?.('#qMoreBtn')) { bestN += 20; renderQueue(); } const t = e.target.closest?.('.tile'); if (t) { hideTip(); const k = t.dataset.k; if (k.startsWith('g:')) setScope({ fam: k.slice(2) }); else if (k.startsWith('t:')) goBeers({ tag: k.slice(2) }); } });
+/* What the website has published. After a sync this happens in the background, because it
+   can take a few seconds and nothing else waits for it. */
+let asking = false;
+async function askSite(quiet) {
+  if (asking) return; asking = true; paintSite();
+  let r = null; try { const res = await fetch('/api/site', { method: 'POST' }); r = await res.json(); } catch (e) { r = null; }
+  asking = false;
+  if (r && (r.ok && !r.recent || r.error)) { try { const raw = await (await fetch('/api/data')).json(); if (raw.site) { D.site = raw.site; D.match = null; } } catch (e) {} }
+  if (st.tab === 'queue') paintSite(); else stale.add('queue');
+  if (!quiet) toast(!r ? 'The website could not be checked just now.' : r.error ? r.error : r.recent ? 'The website was checked less than three minutes ago.' : `Checked ${nf(r.posts)} pages on the website.`);
+}
+/* The dashboard syncs by itself every night. If that has stopped, the first visit does it. */
+function catchUp() {
+  if (!D || D.held || document.hidden || Date.now() - new Date(D.syncedAt) < 36 * 36e5) return;
+  try { const k = 'ipaokayDashCaughtUp'; if (Date.now() - (+localStorage.getItem(k) || 0) < 6 * 36e5) return; localStorage.setItem(k, Date.now()); } catch (e) { return; }
+  sync({ quiet: true });
+}
+
+/* ═══ A SYNC THAT LOOKED WRONG ═══ */
+function paintHeld() {
+  const h = D.held, box = $('#held'); box.hidden = !h; if (!h) { box.innerHTML = ''; return; }
+  box.innerHTML = `${ms('report')}<div><h2>A sync looked wrong, so it was not used</h2><p>${h.reasons.map(esc).join(' ')}</p><p>What you see is still from ${niceDate(D.syncedAt)}. If you meant it, use the new one. If not, check that Notion is still sharing both databases, then sync again.</p><div class="dlinks"><button class="btn dark" data-held="use">Use it anyway</button><button class="btn" data-held="again">Sync again</button></div></div>`;
+}
+$('#held').onclick = e => { const b = e.target.closest('[data-held]'); if (b) sync({ force: b.dataset.held === 'use' }); };
+
+/* ═══ WHAT CHANGED ═══ */
+const when = iso => { const d = new Date(iso); return `${niceDate(d)}, ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+const LINKISH = /^https?:/i;
+function changeText([label, a, b]) {
+  const say = v => v == null ? 'nothing' : LINKISH.test(v) ? esc(v.replace(/^https?:\/\/(www\.)?/i, '')) : label === 'Posted' && /^\d{4}-\d\d-\d\d$/.test(v) ? niceDate(v + 'T12:00') : esc(v);
+  return `${label} <span class="old">${say(a)}</span>${ms('arrow_forward')}<b>${say(b)}</b>`;
+}
+function openLog() {
+  const box = $('#logModal .modal'), L = D?.log || [];
+  const nm = (x, kind) => kind === 'beers' && D.byId.has(x.id) ? `<button class="link" data-log-beer="${esc(x.id)}">${esc(x.name)}</button>` : kind === 'breweries' && D.brewBy.has(x.id) ? `<button class="link" data-brew="${esc(x.id)}">${esc(x.name)}</button>` : esc(x.name);
+  const part = (e, kind, what, word, open) => { const o = e[kind], n = o.n[what], l = o[what]; if (!n) return ''; return `<details${open ? ' open' : ''}><summary><b>${nf(n)}</b>${kind === 'beers' ? (n === 1 ? 'beer' : 'beers') : (n === 1 ? 'brewery' : 'breweries')} ${word}${ms('chevron_right')}</summary><ul>${l.map(x => `<li>${nm(x, kind)}${x.what ? `<small>${x.what.map(changeText).join('<br>')}</small>` : ''}</li>`).join('')}</ul>${n > l.length ? `<p>The first ${l.length} of ${nf(n)}.</p>` : ''}</details>`; };
+  box.innerHTML = `<div class="modal-bar"><h3 id="logTitle">What changed</h3><button class="icon-btn" data-close aria-label="Close">${ms('close')}</button></div><div class="modal-body log">${L.length ? L.map((e, i) => { const few = sum(['beers', 'breweries'].flatMap(k => Object.values(e[k].n))) <= 12; return `<section class="check"><h4>${when(e.at)}${e.since ? `<small>since ${when(e.since)}</small>` : ''}</h4>${['beers', 'breweries'].flatMap(k => [['added', 'added'], ['removed', 'removed'], ['changed', 'changed']].map(([w, t]) => part(e, k, w, t, !i && few))).join('')}</section>`; }).join('') + '<p class="empty-note">The last 20 syncs that changed something are kept.</p>' : `<p class="empty-note">Nothing recorded yet. Every sync from now on that changes something in Notion will be listed here.${D ? ` The last sync was ${ago(D.syncedAt)}.` : ''}</p>`}</div>`;
+  openModal('logModal', $('[data-close]', box));
+  box.onclick = e => { const b = e.target.closest('[data-log-beer]'); if (b) { closeModal('logModal'); openBeer(b.dataset.logBeer); } };
+}
+$('#lastUpdated').onclick = () => D && openLog();
+
+$('#syncBtn').onclick = () => sync();
+addEventListener('click', e => { if (e.target.closest?.('#pourBack')) setScope({ fam: 'all' }); if (e.target.closest?.('#qMoreBtn')) { bestN += 20; renderQueue(); } if (e.target.closest?.('[data-ask-site]')) askSite(); const t = e.target.closest?.('.tile'); if (t) { hideTip(); const k = t.dataset.k; if (k.startsWith('g:')) setScope({ fam: k.slice(2) }); else if (k.startsWith('t:')) goBeers({ tag: k.slice(2) }); } });
 const tabFade = () => { const t = $('#tabs'); t.parentElement.classList.toggle('more-right', t.scrollWidth - t.clientWidth - t.scrollLeft > 4); };
 $('#tabs').addEventListener('scroll', tabFade, { passive: true }); addEventListener('resize', tabFade); document.fonts?.ready.then(tabFade);
 let lastW = innerWidth; addEventListener('resize', later(() => { if (innerWidth === lastW || !D) return; lastW = innerWidth; holdMotion = true; if (shown) makeRoom(true); if (st.tab === 'summary') renderPour(scoped()); holdMotion = false; }, 200));
 setInterval(() => { if (!syncing && D) stamp(); }, 6e4);
-paintTabs(); tabFade(); paintSettings(); $('meta[name="theme-color"]').content = cssVar('--surface'); load();
+tabFade(); paintSettings(); $('meta[name="theme-color"]').content = cssVar('--surface');
+asked = readAddress(); if (asked.beer) st.tab = 'beers'; if (!TABS.some(t => t.k === st.tab)) st.tab = 'summary';
+paintTabs(); load().then(ok => { if (ok) setTimeout(catchUp, 2500); });
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 # Copies Notion over every night, then checks what the website has published.
-# The dashboard does the work; this only asks it to. A failed run emails you.
+# The dashboard does the work; this only asks it to. A failed run shows in the Actions tab.
 name: Nightly sync
 
 on:

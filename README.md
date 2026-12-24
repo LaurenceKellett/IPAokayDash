@@ -10,22 +10,37 @@ This is a companion to the existing [IPAokay Publisher](../IPAOkay) app (`post.i
 
 | Layer | Tech |
 |---|---|
-| Hosting | Cloudflare Pages (Git-connected — auto-deploys on push to `main`, no GitHub Actions needed) |
-| Frontend | Vanilla JS, single `index.html` — no build step |
+| Hosting | Cloudflare Pages (Git-connected — auto-deploys on push to `main`) |
+| Frontend | Vanilla JS, no build step: `index.html`, plus `map.js`, `map-data.js` and `review.js`, which load the first time they are needed |
 | Backend | Cloudflare Pages Functions (`functions/`) |
-| Data store | Cloudflare KV (`DASH_KV`) — one JSON blob, refreshed on demand |
+| Data store | Cloudflare KV (`DASH_KV`) — `dataset` (beers and breweries), `site` (what the website has published), `log` (the last 20 sets of changes), `held` (why the last sync was not used, if it was not) |
+| Nightly run | GitHub Actions, `.github/workflows/nightly-sync.yml`, 03:17 UTC |
 | Image cache | Cloudflare R2 (`DASH_IMAGES`) — Notion's file URLs expire, so photos are downloaded once and served from R2 |
 | Source of truth | Notion API v2022-06-28 (read-only) |
 
 This deliberately mirrors the **IPAokay Publisher** setup (Pages + Functions + Git auto-deploy, same Notion token) rather than the Task Manager's separate-Worker-plus-Pages split — one Cloudflare project, one custom domain, nothing extra to wire up.
 
-### Why manual sync + R2 image cache
+### Why sync + R2 image cache
 
 Notion's `Image` file property returns temporary signed S3 URLs that expire after a few hours, so they can't be linked to directly. Clicking **Sync now**:
 
 1. Pages Function `POST /api/sync` paginates both Notion data sources, joins Beers → Breweries, and writes the result to KV (`GET /api/data` serves this instantly — no live Notion calls on page load).
 2. For any beer photo not yet cached, downloads the current signed URL once and stores it in R2, then serves it forever after from `GET /img/:id`.
 3. To stay under Cloudflare's per-request subrequest limit, only ~20 new images are cached per click. On a database this size (990 photos), **click Sync now a handful of times** after first deploy to fully backfill the image cache — after that, only genuinely new beers need caching.
+
+### Syncing by itself
+
+- **Every night** the workflow asks for a sync, repeats until no photos are left to copy, then asks for the website comparison. A failed run shows in the repository's Actions tab. GitHub only runs schedules from `main`, and switches them off after 60 days without any activity in a public repository; the Actions tab has a button to turn them back on.
+- **When the page is opened** and the data is more than 36 hours old, it syncs quietly, at most once every 6 hours in a browser. This covers a night that was missed.
+- `/api/sync` will not run twice within a minute, because the address is public.
+
+### When a sync looks wrong
+
+A sync that would lose a large share of the diary at once is not used: more than a twentieth of the beers or breweries gone, or a twentieth of the beers without their name, score, strength, style, brewery or status, which usually means a property was renamed. The old data stays, `/api/sync` answers 409 with the reasons, and the page shows them with **Use it anyway** (`/api/sync?force=1`, which only works while a sync is being held) and **Sync again**. The rules are in `functions/_changes.js`.
+
+### What the website has published
+
+`POST /api/site` reads every beer from the website's own public WordPress API and keeps the list in KV. The page holds it against Notion under **Queue → Notion against the website**. It matches on the link first, then on the name when the score or strength agrees. If the website refuses, the last good list is kept and the page says how old it is. Nothing is ever written to Notion or to the website.
 
 ---
 
@@ -60,7 +75,11 @@ Open the deployed site and click **Sync now**. Repeat a few times on first run s
 
 ### 6. Access control
 
-Not handled by this app — layer Cloudflare Zero Trust / Access on top of the Pages project separately.
+The public address is open to anyone, and nothing can be edited from it.
+
+The `*.pages.dev` addresses, previews included, can ask for a password: add a **Secret** called `DASH_PASSWORD` to the Pages project, for Production and for Preview, and deploy again. The browser then asks for a name (anything) and that password. Without the secret nothing changes. The nightly job is let through, because it only posts to `/api/sync` and `/api/site`, and neither gives any beers back.
+
+A preview deployment shares the live KV and R2, so it shows live data. It can only sync if `NOTION_TOKEN` is also set for Preview.
 
 ---
 
@@ -111,20 +130,39 @@ Beer count and average rating per brewery are computed client-side from the join
 
 ## The page
 
-Everything is in `index.html`: styles, then markup, then one script. Chart.js, the fonts and the icons load from a CDN. To preview it without Notion, serve the folder with any mock `/api/data` that returns `{ lastSyncedAt, beers, breweries }`.
+Nearly everything is in `index.html`: styles, then markup, then one script. Chart.js, the fonts and the icons load from a CDN. Three files load only when they are needed, and share the page's own functions: `map-data.js` (land outlines and places), `map.js` (the map) and `review.js` (the year in review). To preview it without Notion, serve the folder with any mock `/api/data` that returns `{ lastSyncedAt, beers, breweries }`; `site`, `log` and `held` are optional.
 
 | Tab | What it answers |
 |---|---|
 | Summary | How many, how good, what you drink most, the newest and the best |
 | Charts | When you drink, what you like, and how that has changed |
-| Queue | What has been drunk and not yet written up, how long it waits, and entries in Notion that look wrong |
-| Beers, Breweries, Styles | The full lists, with search, filters, sorting and a photo view |
+| Queue | What has been drunk and not yet written up, how long it waits, entries in Notion that look wrong or entered twice, and where Notion and the website disagree |
+| Beers | The full list, with search, sorting, a photo view and filters that combine |
+| Breweries | A list, a map, or two side by side |
+| Styles | A list, or two side by side |
+| Review | A year, or all of them, as cards to play through or save for Instagram |
 
-The period and style in the header apply to every tab except Queue, which always covers all time.
+The period and style in the header apply to every tab except Queue, which always covers all time, and Review, which has its own years.
 
 **Counting.** Days and months are UK time. A beer made by two breweries counts for both. A beer leaves the queue once its `Content` is Posted or Scheduled, because by then the work is done. "Against that year" compares a score with the average for the year it was given, because the scoring has crept up. Beers that were all typed in on the first day are left out of the monthly chart until they are switched on.
 
 **Photos.** They are 2 to 4 MB each, straight from the camera. `/img/:id?small` returns the preview the camera stored inside the file, about 10 KB. Lists only load that; cards and entries show it first and then sharpen. Older photos have no preview inside, but are under 120 KB anyway.
+
+**Two side by side.** The sentence under the averages says whether the gap is more than luck would give over that many beers: it compares the gap with twice its standard error, and says so when there are too few scores to tell.
+
+### Links
+
+The address holds the view, so any page can be shared or bookmarked: `#beer/<id>`, `#beers?style=f:IPA|t:Gose&from=Scotland&abv=6-&score=80-100`, `#breweries?v=map`, `#breweries?v=compare&a=<id>&b=<id>`, `#styles?v=compare&a=f:IPA&b=t:Gose`, `#review?y=2026`. `f:` is a group of styles and `t:` a single one. Saved views are links with a name, kept in that browser only (`ipaokayDashViews_v1`).
+
+### The map
+
+A brewery goes where its `📍` in Notion says. The place names are looked up in `map-data.js`, which was built from GeoNames and Natural Earth. A place it does not know is listed under the map instead of guessed at; to add one, put `name,latitude,longitude;` in lower case at the front of its country in `MAP_DATA.places`. Squares that would overlap are nudged apart, so in a busy city they show the area and not the street.
+
+Land: [Natural Earth](https://www.naturalearthdata.com/), by way of [world-atlas](https://github.com/topojson/world-atlas). Places: [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### The year in review
+
+Each card is drawn on a canvas, so the picture that is saved is the card on the page. Sizes are 1080×1920 for a story and 1080×1350 for a post. On a phone, saving opens the share sheet; on a computer it downloads. "New" means the first beer from that brewery in the diary. The Summary tab points to it in December and January, until it is dismissed.
 
 ### Look
 
