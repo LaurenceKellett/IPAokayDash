@@ -1,0 +1,42 @@
+# Copies Notion over every night, then checks what the website has published.
+# The dashboard does the work; this only asks it to. A failed run emails you.
+name: Nightly sync
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DASHBOARD: https://ipaokaydash.pages.dev
+    steps:
+      - name: Sync from Notion
+        run: |
+          # Photos come over 20 at a time, so keep asking until none are left.
+          for round in $(seq 1 20); do
+            code=$(curl -sS -X POST --max-time 150 -o out.json -w '%{http_code}' "$DASHBOARD/api/sync")
+            if [ "$code" != 200 ]; then
+              echo "::error::The sync failed ($code): $(jq -r '.error // "no reason given"' out.json 2>/dev/null | head -c 300)"
+              exit 1
+            fi
+            jq -r '"\(.totals.beers) beers, \(.totals.breweries) breweries, \(.imagesCachedThisRun) photos copied, \(.imagesRemaining) left"' out.json
+            [ "$(jq '.imagesRemaining > 0 and .imagesCachedThisRun > 0' out.json)" = true ] || break
+          done
+      - name: Check the website
+        run: |
+          # The website may refuse. The last comparison is kept, so that is a warning and not a failure.
+          curl -sS -X POST --max-time 250 -o out.json "$DASHBOARD/api/site" || true
+          if [ "$(jq '.ok' out.json 2>/dev/null)" = true ]; then
+            jq -r '"\(.posts) posts on the website"' out.json
+          else
+            echo "::warning::The website was not checked: $(jq -r '.error // "no reason given"' out.json 2>/dev/null | head -c 300)"
+          fi
