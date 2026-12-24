@@ -17,15 +17,7 @@ This is a companion to the existing [IPAokay Publisher](../IPAOkay) app (`post.i
 | Image cache | Cloudflare R2 (`DASH_IMAGES`) — Notion's file URLs expire, so photos are downloaded once and served from R2 |
 | Source of truth | Notion API v2022-06-28 (read-only) |
 
-### Fun mode
-
-The header carries a **Fun** switch that swaps the whole dashboard over to the 70s print theme used on [laurencekellett.co.uk](https://github.com/LaurenceKellett/CV) — paper/cream surfaces, ink borders with hard offset shadows, Shrikhand/Righteous/Bitter type, a rainbow rail down the left edge, and a matching chart palette.
-
-The default (amber/hop-green) theme is untouched: every Fun rule is scoped to `html[data-theme="fun"]`, and the 70s fonts are only requested once the theme is actually switched on, so a default page load costs exactly what it did before. The choice is remembered in `localStorage` under `ipaokay-theme` and re-applied by a small script in `<head>` before first paint, so whoever opens the page next gets whichever theme was left on.
-
-Chart canvases can't be restyled by CSS, so their colours live in the `PALETTES` object in `index.html` (the `clean` entry holds the exact hex values that were hardcoded before the theme existed). Flipping the switch calls `renderAll()` to redraw them.
-
-This deliberately mirrors the **IPAokay Publisher** setup (Pages + Functions + Git auto-deploy, same Notion token) rather than the Task Manager's separate-Worker-plus-Pages split — one Cloudflare project, one custom domain, nothing extra to wire up. The **visual design** (Plus Jakarta Sans, Material Symbols Rounded, card layout, topbar "sync dot") is taken from the Task Manager project and the `LK Design System.md` tokens, re-themed to an amber/hop-green palette.
+This deliberately mirrors the **IPAokay Publisher** setup (Pages + Functions + Git auto-deploy, same Notion token) rather than the Task Manager's separate-Worker-plus-Pages split — one Cloudflare project, one custom domain, nothing extra to wire up.
 
 ### Why manual sync + R2 image cache
 
@@ -115,6 +107,32 @@ Brewery names in the Breweries table link out to `IPAOkay Link` (the brewery's p
 
 Beer count and average rating per brewery are computed client-side from the joined Beers array rather than trusting Notion's own rollups, so they always reflect the latest sync.
 
-### Brand theme (default)
+---
 
-The default look now follows the IPAokay website brand (see `docs/brand-brief.md` in the IPAokay repo): white paper and black ink, 2px black outlines, square boxes, Manrope, the site's pastel style colours, and the black-on-white score bar. It lives in one block (`IPAOKAY BRAND`) scoped to `html:not([data-theme="fun"])`, plus the `clean` entries of `PALETTES` and `FAMILY_COLORS`, so Fun mode is unchanged. To preview without Notion, serve `index.html` with any mock `/api/data`.
+## The page
+
+Everything is in `index.html`: styles, then markup, then one script. Chart.js, the fonts and the icons load from a CDN. To preview it without Notion, serve the folder with any mock `/api/data` that returns `{ lastSyncedAt, beers, breweries }`.
+
+| Tab | What it answers |
+|---|---|
+| Summary | How many, how good, what you drink most, the newest and the best |
+| Charts | When you drink, what you like, and how that has changed |
+| Queue | What has been drunk and not yet written up, how long it waits, and entries in Notion that look wrong |
+| Beers, Breweries, Styles | The full lists, with search, filters, sorting and a photo view |
+
+The period and style in the header apply to every tab except Queue, which always covers all time.
+
+**Counting.** Days and months are UK time. A beer made by two breweries counts for both. A beer leaves the queue once its `Content` is Posted or Scheduled, because by then the work is done. "Against that year" compares a score with the average for the year it was given, because the scoring has crept up. Beers that were all typed in on the first day are left out of the monthly chart until they are switched on.
+
+### Look
+
+It follows the Fitness Tracker: square corners, hairline boxes, a figure with its chart beside it, and a plain sentence under the chart. Every colour is a CSS variable at the top of `index.html`, with a second set for dark. Charts read the same variables, so changing one changes both. The style colours were checked to stay apart for the common kinds of colour blindness in both themes; check again if you change one.
+
+Light or dark follows the device unless it is set under the settings button, and is kept in `localStorage` as `ipaokay-theme`.
+
+### Motion
+
+- Changing theme sends a wave of beer across the page. It is a View Transition; browsers without them switch at once.
+- Charts draw when they are first scrolled to, then move from old values to new when the period or style changes.
+- Lists slide to their new order, figures roll, and a photo grows into its entry.
+- With "reduce motion" set on the device, all of this is off.
