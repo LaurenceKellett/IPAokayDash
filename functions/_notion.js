@@ -177,6 +177,7 @@ export const BREW_TAG_FAMILIES = {
   'American IPA': 'IPA',
   'East Coast IPA': 'IPA',
   'MIlkshake IPA': 'IPA',
+  'Milkshake IPA': 'IPA',
   'West Coast IPA': 'IPA',
   'Double IPA (DIPA)': 'IPA',
   'Double Dry-Hopped IPA (DDHIPA)': 'IPA',
@@ -197,12 +198,16 @@ export const BREW_TAG_FAMILIES = {
   Lambic: 'Sour & Fruit',
   'Cherry Beer': 'Sour & Fruit',
   'Belgian Fruit Beer': 'Sour & Fruit',
+  'Session Sour': 'Sour & Fruit',
+  'Pastry Sour': 'Sour & Fruit',
+  'Fruit Beer': 'Sour & Fruit',
 
   'Red Ale': 'Ale & Amber',
   'Amber Ale': 'Ale & Amber',
   'Brown Ale': 'Ale & Amber',
   Ale: 'Ale & Amber',
   Bitter: 'Ale & Amber',
+  'Barley Wine': 'Ale & Amber',
 
   Trappist: 'Belgian',
   'White Ale': 'Belgian',
@@ -224,6 +229,7 @@ export const BREW_TAG_FAMILIES = {
   'Milk Stout': 'Stout & Porter',
   Porter: 'Stout & Porter',
   Stout: 'Stout & Porter',
+  'Imperial Stout': 'Stout & Porter',
 
   'Hefeweizen Bier': 'Wheat & German',
   'German Beer': 'Wheat & German',
