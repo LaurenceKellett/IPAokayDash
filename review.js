@@ -96,7 +96,7 @@ function rSums(y) {
   r.five = [r.best, ...ranked.filter(b => b !== r.best)].filter(Boolean).slice(0, 5);
   // The first of these that is true is the line under the year.
   const others = per.filter(o => o.y !== +y && o.n > 30), so = r.live ? ' so far' : '';
-  r.head = all ? `Every beer since ${RMON[new Date(start).getMonth()]} ${D.years[0]}` : others.length && r.n > Math.max(...others.map(o => o.n)) ? 'The busiest year yet' : others.length && avg != null && avg - Math.max(...others.map(o => o.avg)) >= .3 ? 'The best year for scores yet' : top[0]?.score === 100 ? `The year of ${top.length > 1 ? many(top.length, 'perfect score') : 'a perfect score'}` : prev && r.n > prev.n * 1.1 ? `${pct(r.n - prev.n, prev.n)} more beer than ${before}${r.live ? ' at this point' : ''}` : firstSeen.size ? `${nf(r.n)} beers${so}, and ${many(firstSeen.size, 'new brewery', 'new breweries')}` : `${nf(r.n)} beers${so}`;
+  r.head = all ? `Every beer since ${RMON[new Date(start).getMonth()]} ${D.years[0]}` : others.length && r.n > Math.max(...others.map(o => o.n)) ? 'The busiest year yet' : top[0]?.score === 100 ? `The year of ${top.length > 1 ? many(top.length, 'perfect score') : 'a perfect score'}` : prev && r.n > prev.n * 1.1 ? `${pct(r.n - prev.n, prev.n)} more beer than ${before}${r.live ? ' at this point' : ''}` : firstSeen.size ? `${nf(r.n)} beers${so}, and ${many(firstSeen.size, 'new brewery', 'new breweries')}` : `${nf(r.n)} beers${so}`;
   return r;
 }
 
@@ -141,10 +141,10 @@ function rCards(r) {
       p.fig(b.score, RW - RP, y + 126, { size: 92, align: 'right', k: p.raw(.45 + i * .22, .8), max: 150 }); if (i) p.line(RP, y - 16, RW - RP, y - 16, .16 * rClamp(e)); });
   } });
 
-  if (!r.all) { const W = r.months.map((l, m) => ({ m, b: byScore(l.filter(b => b.score != null))[0] })).filter(o => o.b), w = (RC - 36) / 3, H = 284;
-    if (W.length > 3) add({ key: 'months', name: 'Month by month', bg: RPAPER, alt: `The best of each month: ${W.map(o => `${RMON[o.m]}, ${o.b.name}, ${o.b.score}`).join('; ')}.`, get: () => W.map(o => want(o.b, Math.round(w), 196)), draw(p) {
-      W.forEach((o, i) => { const x = RP + i % 3 * (w + 18), y = 140 + Math.floor(i / 3) * H, k = .1 + i * .08; if (shots.get(o.b)) p.photo(shots.get(o.b), o.b, x, y, w, 196, p.raw(k, .7)); else p.rect(x, y, w, 196, RSTYLE[o.b.g], p.at(k));
-        p.text(RMON[o.m], x, y + 232, { size: 30, w: 800, k: p.at(k + .2) }); p.text(o.b.score, x + w, y + 232, { size: 30, w: 800, align: 'right', k: p.at(k + .2) }); p.text(o.b.name, x, y + 264, { size: 26, max: w, k: p.at(k + .3) }); });
+  { const W = (r.all ? D.years.map(k => [String(k), D.beers.filter(b => b.y === k)]) : r.months.map((l, m) => [RMON[m], l])).map(([n, l]) => ({ n, b: byScore(l.filter(b => b.score != null))[0] })).filter(o => o.b), title = r.all ? 'Year by year, the best' : 'Month by month', cols = W.length > 6 ? 3 : 2, w = (RC - 18 * (cols - 1)) / cols, H = Math.min(384, 1140 / Math.ceil(W.length / cols)), ph = Math.round(H - 88);
+    if (W.length > 3) add({ key: 'months', name: title, bg: RPAPER, alt: `${title}: ${W.map(o => `${o.n}, ${o.b.name}, ${o.b.score}`).join('; ')}.`, get: () => W.map(o => want(o.b, Math.round(w), ph)), draw(p) {
+      W.forEach((o, i) => { const x = RP + i % cols * (w + 18), y = 140 + Math.floor(i / cols) * H, k = .1 + i * .08; if (shots.get(o.b)) p.photo(shots.get(o.b), o.b, x, y, w, ph, p.raw(k, .7)); else p.rect(x, y, w, ph, RSTYLE[o.b.g], p.at(k));
+        p.text(o.n, x, y + ph + 36, { size: 30, w: 800, k: p.at(k + .2) }); p.text(o.b.score, x + w, y + ph + 36, { size: 30, w: 800, align: 'right', k: p.at(k + .2) }); p.text(o.b.name, x, y + ph + 68, { size: 26, max: w, k: p.at(k + .3) }); });
     } }); }
 
   { const g = [...groupBy(r.L, b => b.g)].map(([k, l]) => ({ k, n: l.length, avg: avgOf(l) })).sort((a, b) => b.n - a.n); if (g.length > 1) { const H = 900, tiles = squarify(g, RC + 6, H + 6), most = g.find(o => o.k !== 'rest'), low = k => k === 'IPA' ? 'IPA' : groupName(k).toLowerCase().replace(' & ', ' and '), love = g.filter(o => o.n >= 5 && o.k !== 'rest' && o.avg != null).sort((a, b) => b.avg - a.avg)[0];
@@ -254,7 +254,7 @@ function rCards(r) {
       p.text('Beers', RP, 200, { size: 44, w: 700, k: p.at(.1) }); P.forEach((o, i) => { const h = o.n / mx * 330 * p.at(.3 + i * .1, .9), x = RP + i * w; p.rect(x, 620 - h, w - 20, h, me(o) ? RINK : '#fff', me(o) ? 1 : .55); p.text(nf(o.n), x + (w - 20) / 2, 620 - h - 16, { size: 36, w: 700, align: 'center', k: p.at(.8 + i * .1) }); p.text(o.y, x + (w - 20) / 2, 668, { size: 32, w: me(o) ? 800 : 500, align: 'center' }); });
       p.text('Average score', RP, 800, { size: 44, w: 700, k: p.at(.6) }); p.text(`from ${lo} to ${hi}`, RW - RP, 800, { size: 28, a: .75, align: 'right', k: p.at(.7) }); const Y = v => 1130 - (v - lo) / (hi - lo) * 230, pt = P.map((o, i) => [RP + i * w + (w - 20) / 2, o.avg == null ? null : Y(o.avg), o]).filter(q => q[1] != null), K = p.at(.9, 1.2) * (pt.length - 1); p.c.save(); p.c.strokeStyle = RINK; p.c.lineWidth = 5; p.c.beginPath(); pt.forEach((q, i) => { if (!i) return p.c.moveTo(q[0], q[1]); const f = rClamp(K - i + 1); if (f > 0) p.c.lineTo(pt[i - 1][0] + (q[0] - pt[i - 1][0]) * f, pt[i - 1][1] + (q[1] - pt[i - 1][1]) * f); }); p.c.stroke(); p.c.restore();
       pt.forEach(([x, y, o], i) => { const e = p.at(.9 + i * .22, .4), z = (me(o) ? 16 : 12) * e; p.rect(x - z, y - z, z * 2, z * 2, RINK); if (!me(o)) p.rect(x - z + 5, y - z + 5, z * 2 - 10, z * 2 - 10, '#fff'); p.text(f1(o.avg), x, y - 34, { size: 36, w: 700, align: 'center', k: p.at(1.1 + i * .22) }); });
-      p.lines(`${bestA.y} is the highest scoring year${r.live && r.left ? `. ${r.y} still has ${many(r.left, 'day')} to go` : ''}`, RP, 1262, { size: 36, w: 600, max: RC, lines: 1, k: p.at(2) });
+      p.lines(r.live && r.left ? `${r.y} still has ${many(r.left, 'day')} to go` : 'Marking has risen over time, so years do not compare fairly', RP, 1262, { size: 36, w: 600, max: RC, lines: 1, k: p.at(2) });
     } }); }
 
   add(rFinale(r)); return cards;
@@ -358,6 +358,55 @@ function rEvery(r) {
   return `<section class="rv-every-beer"><h3 class="rv-head">Every beer of ${r.y}</h3>${M.map(([, l]) => { const a = avgOf(l); return `<details><summary><b>${RMON[new Date(l[0].t).getMonth()]}</b><span>${many(l.length, 'beer')}${a == null ? '' : `, average ${f1(a)}`}</span></summary><div class="list">${[...l].reverse().map(beerItem).join('')}</div></details>`; }).join('')}</section>`;
 }
 
+/* ── WHAT YOUR SCORES SAY ── the Insights tab: all years together, or one of them. Scores have risen
+ * over the years, even for the same style from the same brewery, so beers are held against their
+ * own year before they are held against each other. */
+function rFair() {
+  const by = new Map(D.years.map(y => { const s = D.beers.filter(b => b.y === y && b.score != null).map(b => b.score), a = mean(s); return [y, { s, a, sd: Math.sqrt(mean(s.map(v => (v - a) ** 2))) || 1, min: Math.min(...s) }]; }));
+  return D.beers.filter(b => b.score != null).map(b => { const o = by.get(b.y); return { b, z: (b.score - o.a) / o.sd, rel: b.score - o.a, q: (o.s.filter(v => v < b.score).length + o.s.filter(v => v === b.score).length / 2) / o.s.length }; }).map(x => (x.fav = x.q >= .8, x));
+}
+const rHue = g => `var(${GROUPS.find(o => o.k === g).v})`;
+const rBar = (w, c, val) => `<span class="rv-bar-row"><i style="width:${Math.max(1, Math.min(100, w)) * .5}%;--c:${c}"></i><em>${val}</em></span>`;
+const rPick = (why, b) => `<div class="rv-pick"><p class="rv-why">${why}</p><div class="list">${beerItem(b)}</div></div>`;
+function rSays(y) {
+  const all = y === 'all', every = rFair(), F = all ? every : every.filter(x => x.b.y === +y), least = all ? 15 : 5; if (F.length < 10) return '<p class="rv-p">Not enough scored beers yet.</p>';
+  const block = (title, note, body) => `<div class="rv-say"><h4>${title}</h4><p class="rv-p">${note}</p>${body}</div>`;
+
+  const low = l => Math.min(...l.map(x => x.b.score)), span = all ? D.years.map(k => [String(k), every.filter(x => x.b.y === k)]) : RMON.map((n, m) => [n, F.filter(x => x.b.day !== D.importDay && new Date(x.b.t).getMonth() === m)]);
+  const drift = block(all ? 'Your marking has risen' : 'Month by month', all ? 'Average score each year, and the lowest given. This is why everything below compares a beer with its own year first.' : 'Average score each month, and the lowest given.',
+    span.filter(([, l]) => l.length).map(([n, l]) => { const a = mean(l.map(x => x.b.score)); return `<div class="rv-fig"><b>${n}</b>${rBar(a, 'var(--text)', `${f1(a)}, lowest ${low(l)}`)}</div>`; }).join(''));
+
+  const favs = F.filter(x => x.fav).length, tags = [...groupBy(F, x => x.b.tag)].filter(([, l]) => l.length >= least).map(([k, l]) => ({ k, l, g: l[0].b.g, drink: l.length / F.length * 100, love: l.filter(x => x.fav).length / favs * 100 })).sort((a, b) => b.drink - a.drink).slice(0, 10);
+  const top = Math.max(...tags.flatMap(t => [t.drink, t.love]));
+  const loved = block('What you drink, what you love', 'The top bar is each style’s share of your beers. The bottom bar is its share of your favourites, meaning the top fifth of their year.',
+    tags.map(t => `<div class="rv-fig rv-two"><b>${esc(t.k)}</b><div>${rBar(t.drink / top * 100, 'var(--border-strong)', `${Math.round(t.drink)}% drunk`)}${rBar(t.love / top * 100, rHue(t.g), `${Math.round(t.love)}% of favourites`)}</div></div>`).join(''));
+
+  const best = [...F].sort((a, b) => b.z - a.z || b.b.t - a.b.t).slice(0, 10);
+  const fair = block(all ? 'The fairest top ten' : 'The top ten', all ? 'Ranked by how far each stood above the rest of its year.' : 'The highest scores of the year.',
+    best.map((x, i) => rPick(`${i + 1}. ${all ? `${x.b.y}, ` : ''}above ${Math.round(x.q * 100)}% of that year`, x.b)).join(''));
+
+  const styles = [...groupBy(F, x => x.b.tag)].filter(([, l]) => l.length >= least).map(([k, l]) => { const usual = mean(l.map(x => x.rel)), x = [...l].sort((a, b) => b.rel - a.rel)[0]; return { k, n: l.length, x, up: x.rel - usual }; }).sort((a, b) => b.n - a.n);
+  const beat = block('Best of its kind', 'The beer that most outscored what you usually give its style.',
+    styles.map(s => rPick(`${esc(s.k)}: ${Math.round(s.up)} points above your usual${all ? `, ${s.x.b.y}` : ''}`, s.x.b)).join(''));
+
+  const twice = [...groupBy(every, x => `${plain(x.b.name)}|${[...(x.b.breweryIds || [])].sort().join()}`).values()].map(l => [...l].sort((a, b) => a.b.t - b.b.t)).filter(l => l.length > 1 && l[0].b.day !== l.at(-1).b.day && (all || l.some(x => x.b.y === +y)));
+  const again = twice.length ? block('Then and now', 'Beers logged twice. A recipe or vintage may have changed between the two.',
+    twice.sort((a, b) => b.at(-1).b.t - a.at(-1).b.t).map(l => rPick(`${l.map(x => `${x.b.score} in ${x.b.y}`).join(', then ')}`, l.at(-1).b)).join('')) : '';
+
+  const bands = [['Alcohol-free', 0, .6], ['Under 4%', .6, 4], ['4 to 5%', 4, 5], ['5 to 6%', 5, 6], ['6 to 7%', 6, 7], ['7% and up', 7, 99]].map(([n, lo, hi]) => { const l = F.filter(x => x.b.abvp != null && x.b.abvp >= lo && x.b.abvp < hi); return { n, c: l.length, p: l.length ? l.filter(x => x.fav).length / l.length * 100 : 0 }; }).filter(o => o.c >= (all ? 6 : 3));
+  const strength = block('Strength', 'How often a beer of each strength was a favourite.',
+    bands.map(o => `<div class="rv-fig"><b>${o.n}</b>${rBar(o.p * 2, 'var(--text)', `${Math.round(o.p)}% of ${o.c}`)}</div>`).join(''));
+
+  return `<section class="rv-says"><h3 class="rv-head">What your scores say${all ? '' : ` about ${y}`}</h3>${drift}${loved}${strength}${fair}${beat}${again}</section>`;
+}
+
+function drawInsights() {
+  const el = $('#tab-insights'), ys = D.years; let y = st.insights.y; if (y !== 'all' && !ys.includes(+y)) y = st.insights.y = 'all'; save();
+  el.$made = true;
+  el.innerHTML = `<div class="rv-shelf" role="group" aria-label="Pick a year">${['all', ...[...ys].reverse().map(String)].map(k => `<button class="rv-year${k === y ? ' active' : ''}" aria-pressed="${k === y}" data-iy="${k}">${k === 'all' ? 'All years' : k}</button>`).join('')}</div>${rSays(y)}`;
+}
+$('#tab-insights').addEventListener('click', e => { const b = e.target.closest('[data-iy]'); if (b) { st.insights.y = b.dataset.iy; drawInsights(); $(`[data-iy="${b.dataset.iy}"]`)?.focus({ preventScroll: true }); } });
+
 /* ── THE TAB ── */
 let rAsk = 0, rSeen = '', rIo = null;
 async function drawReview() {
@@ -370,9 +419,9 @@ async function drawReview() {
   const made = await rReview(y); if (ask !== rAsk || st.tab !== 'review') return; const { r, cards } = made, name = r.all ? 'all years' : r.y, fmt = st.review.fmt, focus = document.activeElement?.dataset?.ry;
   el.$made = made; el.innerHTML = shelf + `<div class="rv-hero"><button class="rv-poster" data-rv-open="0" aria-label="Play ${name} in review"><canvas width="1080" height="1350" data-card="0"></canvas><span class="rv-go">${ms('play_arrow')}</span></button><div><span class="lbl">${r.all ? `${r.from} to ${r.to}` : r.live ? `${r.y} so far` : `${r.y} in review`}</span><h2 class="rv-head">${esc(r.head)}</h2>
     <p class="rv-p">${nf(r.n)} beers from ${many(r.brews.length, 'brewery', 'breweries')}, told in ${cards.length} cards.${r.live ? r.left ? ` There ${r.left === 1 ? 'is 1 day' : `are ${r.left} days`} left, so the figures will move until 31 December.` : ' It is the last day of the year.' : ''}</p>
-    <div class="rv-acts"><button class="rv-main" data-rv-open="0">Play ${name}</button><button class="btn" data-share-tab>${ms('ios_share')}Share the link</button></div>
-    <div class="rv-save"><span class="lbl">Pictures for Instagram</span><div class="chart-ctl" role="group" aria-label="Picture size">${[['story', 'Story 9:16'], ['post', 'Post 4:5']].map(([k, l]) => `<button data-rf="${k}" class="${k === fmt ? 'active' : ''}" aria-pressed="${k === fmt}">${l}</button>`).join('')}</div><button class="btn" data-rv-all>Save all ${cards.length}</button></div></div></div>
-    <div class="rv-grid">${cards.map((c, i) => `<figure class="rv-card"><button class="rv-thumb" data-rv-open="${i}" aria-label="${esc(c.alt)}"><canvas data-card="${i}"></canvas></button><figcaption><span>${esc(c.name)}</span><button data-rv-one="${i}" aria-label="Save ${esc(c.name)}">Save</button></figcaption></figure>`).join('')}</div>${r.all ? '' : rEvery(r)}`;
+    <div class="rv-acts"><button class="rv-main" data-rv-open="0">Play ${name}</button><button class="btn" data-rv-says>See the insights</button><button class="btn" data-share-tab>${ms('ios_share')}Share the link</button></div>
+    <div class="rv-save"><span class="lbl">Pictures for Instagram</span><div class="chart-ctl" role="group" aria-label="Picture size">${[['story', 'Story 9:16'], ['post', 'Post 4:5']].map(([k, l]) => `<button data-rf="${k}" class="${k === fmt ? 'active' : ''}" aria-pressed="${k === fmt}">${l}</button>`).join('')}</div><button class="btn" data-rv-all="story">All ${cards.length} as stories</button><button class="btn" data-rv-all="post">All ${cards.length} as posts</button></div></div></div>
+    <div class="rv-grid">${cards.map((c, i) => `<figure class="rv-card"><button class="rv-thumb" data-rv-open="${i}" aria-label="${esc(c.alt)}"><canvas data-card="${i}"></canvas></button><figcaption><span>${esc(c.name)}</span><div class="rv-dl">${ms('download')}<button data-rv-one="${i}" data-size="story" aria-label="Download ${esc(c.name)} as a story, 9:16">Story</button><button data-rv-one="${i}" data-size="post" aria-label="Download ${esc(c.name)} as a post, 4:5">Post</button></div></figcaption></figure>`).join('')}</div>${r.all ? '' : rEvery(r)}`;
   if (focus) $(`[data-ry="${focus}"]`, el)?.focus({ preventScroll: true }); const quiet = rSeen === r.y; rSeen = r.y; rThumbs(el, made, quiet);
 }
 /* Each card draws itself as it comes into view, once, and is then a still picture. */
@@ -382,6 +431,6 @@ function rThumbs(el, made, quiet) {
 }
 $('#tab-review').addEventListener('click', e => {
   const b = e.target.closest('button'), m = $('#tab-review').$made; if (!b) return; const d = b.dataset;
-  if (d.ry) { st.review.y = d.ry; drawReview(); } else if (!m) return; else if (d.rvOpen) rOpen(m, +d.rvOpen); else if (d.rvOne) rSave(b, m, [+d.rvOne], st.review.fmt); else if (d.rvAll != null) rSave(b, m, m.cards.map((c, i) => i), st.review.fmt);
+  if (d.ry) { st.review.y = d.ry; drawReview(); } else if (d.rvSays != null) { st.insights.y = st.review.y; stale.add('insights'); goTab('insights'); } else if (!m) return; else if (d.rvOpen) rOpen(m, +d.rvOpen); else if (d.rvOne) rSave(b, m, [+d.rvOne], d.size); else if (d.rvAll != null) rSave(b, m, m.cards.map((c, i) => i), d.rvAll);
   else if (d.rf) { st.review.fmt = d.rf; save(); $$('[data-rf]', $('#tab-review')).forEach(x => { const o = x.dataset.rf === d.rf; x.classList.toggle('active', o); x.setAttribute('aria-pressed', o); }); rThumbs($('#tab-review'), m, true); }
 });

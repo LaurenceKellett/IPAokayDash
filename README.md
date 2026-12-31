@@ -162,7 +162,11 @@ Land: [Natural Earth](https://www.naturalearthdata.com/), by way of [world-atlas
 
 ### The year in review
 
-Each card is drawn on a canvas, so the picture that is saved is the card on the page. Sizes are 1080×1920 for a story and 1080×1350 for a post. On a phone, saving opens the share sheet; on a computer it downloads. "New" means the first beer from that brewery in the diary. Under the cards, a single year also lists every beer in it, a month to a fold. The Summary tab points to it in December and January, until it is dismissed.
+Each card is drawn on a canvas, so the picture that is saved is the card on the page. Sizes are 1080×1920 for a story and 1080×1350 for a post. On a phone, saving opens the share sheet; on a computer it downloads. "New" means the first beer from that brewery in the diary. Under the cards, a single year lists every beer in it, a month to a fold. The Summary tab points to it in December and January, until it is dismissed.
+
+### Insights
+
+What the scores say, for all years or one. Each beer is compared with its own year first, because marks have risen over time.
 
 ### Look
 

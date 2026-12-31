@@ -608,12 +608,23 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--text
 .rv-save{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:18px;border-top:1px solid var(--border)}
 .rv-save .lbl{flex:0 0 100%}
 .rv-every-beer{margin-top:40px}
+.rv-says{margin-top:24px}
+.rv-say{margin-top:32px;max-width:720px}
+.rv-say h4{font-size:18px;margin:0 0 6px}
+.rv-fig{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:13px;margin-top:0}
+.rv-say>.rv-p{margin-bottom:12px}
+.rv-bar-row{display:flex;align-items:center;gap:8px;min-width:0}
+.rv-bar-row i{height:10px;background:var(--c);flex:none}
+.rv-bar-row em{font-style:normal;color:var(--text-muted);white-space:nowrap}
+.rv-why{font-size:12px;color:var(--text-muted);margin:14px 0 2px}
 .rv-every-beer details{border-top:1px solid var(--border)}
 .rv-every-beer summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;cursor:pointer;font-size:14px}
 .rv-every-beer summary span{color:var(--text-muted)}
 .rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 14px}
 .rv-card{min-width:0}
-.rv-card figcaption{min-height:36px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 0;font-size:12px;font-weight:600}
+.rv-dl{display:flex;align-items:center;gap:10px;color:var(--text-light)}
+.rv-dl .ms{font-size:16px}
+.rv-card figcaption{min-height:36px;flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 0;font-size:12px;font-weight:600}
 .rv-card figcaption button{border:0;background:none;color:var(--text-muted);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
 .rv-card figcaption button:hover{color:var(--text)}
 .rv-play{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:#121214;transition:background .35s;animation:rvIn .28s cubic-bezier(.2,.7,.3,1);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -970,6 +981,7 @@ select.field{padding-right:32px;cursor:pointer;text-overflow:ellipsis;background
   <section class="tab-content" id="tab-beers" aria-label="Beers"></section>
   <section class="tab-content" id="tab-breweries" aria-label="Breweries"></section>
   <section class="tab-content" id="tab-styles" aria-label="Styles"></section>
+  <section class="tab-content" id="tab-insights" aria-label="Insights"></section>
   <section class="tab-content" id="tab-review" aria-label="Year in review"></section>
 </main>
 
@@ -1064,7 +1076,7 @@ const isCountry = c => c && !c.startsWith('UK');
 const STATE_KEY = 'ipaokayDashState_v2';
 const TABS = [
   { k: 'summary', n: 'Summary', i: 'home' }, { k: 'charts', n: 'Charts', i: 'bar_chart' }, { k: 'queue', n: 'Queue', i: 'pending_actions' },
-  { k: 'beers', n: 'Beers', i: 'sports_bar' }, { k: 'breweries', n: 'Breweries', i: 'factory' }, { k: 'styles', n: 'Styles', i: 'category' }, { k: 'review', n: 'Review', i: 'auto_stories' },
+  { k: 'beers', n: 'Beers', i: 'sports_bar' }, { k: 'breweries', n: 'Breweries', i: 'factory' }, { k: 'styles', n: 'Styles', i: 'category' }, { k: 'insights', n: 'Insights', i: 'insights' }, { k: 'review', n: 'Review', i: 'auto_stories' },
 ];
 const AMAX = 15;              // the strength slider's right-hand end, which means “and stronger”
 /* styles holds 'f:IPA' for a whole family and 't:Hazy IPA' for one style; lands are countries; brews are ids. */
@@ -1076,7 +1088,7 @@ const st = {
   tab: 'summary', period: 'all', fam: 'all',
   ui: { cal: 'n', range: 'score', view: 'list', size: 20, more: false, bv: 'list', sv: 'list' },
   beers: { ...BEERS0 }, brews: { ...BREWS0 }, styles: { ...STYLES0 },
-  cmp: { brew: ['', ''], style: ['', ''] }, review: { y: '', fmt: 'post' },
+  cmp: { brew: ['', ''], style: ['', ''] }, review: { y: '', fmt: 'post' }, insights: { y: 'all' },
 };
 try {
   const s = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
@@ -1103,7 +1115,7 @@ function hashNow() {
   if (t === 'beers' && st.ui.view !== 'list') q.set('view', st.ui.view);
   if (t === 'breweries' && openBrew) q.set('id', openBrew);
   for (const [tab, ui, k] of [['breweries', 'bv', 'brew'], ['styles', 'sv', 'style']]) if (t === tab && st.ui[ui] !== 'list') { q.set('v', st.ui[ui]); if (st.ui[ui] === 'compare') st.cmp[k].forEach((x, i) => { if (x) q.set('ab'[i], x); }); }
-  if (t === 'review') { if (st.review.y) q.set('y', st.review.y); } else { if (st.period !== 'all' && t !== 'queue') q.set('when', st.period); if (st.fam !== 'all') q.set('group', st.fam); }
+  if (t === 'review' || t === 'insights') { if (st[t].y) q.set('y', st[t].y); } else { if (st.period !== 'all' && t !== 'queue') q.set('when', st.period); if (st.fam !== 'all') q.set('group', st.fam); }
   const s = q.toString().replace(/%7C/g, '|').replace(/%3A/g, ':').replace(/%2C/g, ','); return '#' + t + (s ? '?' + s : '');
 }
 /* A window over the page gets its own step in history, so the phone's back shuts it. */
@@ -1119,7 +1131,7 @@ function readAddress(hash = location.hash) {
   const [t, s] = hash.slice(1).split('?'); if (!TABS.some(x => x.k === t)) return {};
   st.tab = t; if (s == null) return {};
   const q = new URLSearchParams(s), v = q.get('v');
-  if (t === 'review') { st.review.y = q.get('y') || ''; return {}; }
+  if (t === 'review' || t === 'insights') { st[t].y = q.get('y') || (t === 'insights' ? 'all' : ''); return {}; }
   st.period = q.get('when') || 'all'; st.fam = GROUPS.some(g => g.k === q.get('group')) ? q.get('group') : 'all';
   if (t === 'beers') { st.beers = beersFrom(q); st.ui.view = q.get('view') === 'gallery' ? 'gallery' : 'list'; }
   if (t === 'breweries') { st.ui.bv = ['map', 'compare'].includes(v) ? v : 'list'; if (v === 'compare') st.cmp.brew = [q.get('a') || '', q.get('b') || '']; else if (q.get('id')) return { brewery: q.get('id') }; }
@@ -1982,6 +1994,11 @@ function renderReview() {
   const box = $('#tab-review'); if (!box.$made) box.innerHTML = '<div class="rv-wait" role="status">Putting the year together…</div>';
   reviewFiles().then(() => { if (st.tab === 'review') return drawReview(); }).catch(e => { console.warn(e); if (st.tab !== 'review') return; box.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><button class="btn">Try again</button></div>`; $('button', box).onclick = renderReview; });
 }
+LAYOUT.insights = () => '';
+function renderInsights() {
+  const box = $('#tab-insights'); if (!box.$made) box.innerHTML = '<div class="rv-wait" role="status">Reading your scores…</div>';
+  reviewFiles().then(() => { if (st.tab === 'insights') drawInsights(); }).catch(e => { console.warn(e); if (st.tab !== 'insights') return; box.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p><button class="btn">Try again</button></div>`; $('button', box).onclick = renderInsights; });
+}
 /* A card on the Summary in December, when the year is nearly written, and in January, when it
    is. The words are there from the start, so nothing jumps when the picture arrives. */
 const NUDGE_KEY = 'ipaokayDashNudge';
@@ -2415,12 +2432,12 @@ function paintScope() {
   if (!D) return; const p = period(); st.period = p.k; const yr = p.year || D.years.at(-1), bar = $('#yearBar');
   const inP = b => p.k === 'all' || (b.t >= p.start && b.t < p.end + (p.live ? DAY : 0)), n = groupBy(D.beers.filter(b => st.tab === 'queue' || inP(b)), b => b.g);
   bar.innerHTML = `<button class="year-all${p.k === 'all' ? ' active' : ''}" data-p="all">All time</button><button class="year-all${p.k === '12m' ? ' active' : ''}" data-p="12m">12 months</button><div class="year-ctl${p.year ? ' active' : ''}"><button class="year-arrow" data-step="-1" aria-label="The year before"${p.year && !D.years.includes(yr - 1) ? ' disabled' : ''}>‹</button><button class="year-label" data-p="${yr}">${yr}</button><button class="year-arrow" data-step="1" aria-label="The year after"${!D.years.includes(yr + 1) ? ' disabled' : ''}>›</button></div>`;
-  const q = st.tab === 'queue', rv = st.tab === 'review'; bar.hidden = $('#scopeSep').hidden = q || rv; $('#typeBar').hidden = rv; $('#scopeChip').disabled = rv;
+  const q = st.tab === 'queue', rv = st.tab === 'review' || st.tab === 'insights'; bar.hidden = $('#scopeSep').hidden = q || rv; $('#typeBar').hidden = rv; $('#scopeChip').disabled = rv;
   const chips = [['all', 'All', 'var(--text)'], ...GROUPS.map(g => [g.k, groupName(g.k), `var(${g.v})`])];
   const paint = (box, cls) => { if (box.children.length !== chips.length) box.innerHTML = chips.map(([k, l, c]) => `<button class="${cls}" data-fam="${esc(k)}" style="--c:${c}">${k === 'all' ? '' : sw(c)}${esc(l)}</button>`).join(''); [...box.children].forEach((b, i) => { const on = chips[i][0] === st.fam; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); b.classList.toggle('none', i > 0 && !n.get(chips[i][0])); }); };
   paint($('#typeBar'), 'type-btn');
   const word = { all: 'All time', '12m': 'Last 12 months' }[p.k] || p.label;
-  $('#scopeChip').innerHTML = rv ? '<b>Year in review</b>' : `<b>${q ? 'The queue' : word}</b><span class="f">${st.fam === 'all' ? 'all styles' : esc(groupName(st.fam))}</span>${ms('expand_more')}`;
+  $('#scopeChip').innerHTML = rv ? `<b>${st.tab === 'insights' ? 'Insights' : 'Year in review'}</b>` : `<b>${q ? 'The queue' : word}</b><span class="f">${st.fam === 'all' ? 'all styles' : esc(groupName(st.fam))}</span>${ms('expand_more')}`;
   $('#scopeSheet').innerHTML = `${q ? '' : `<div class="sheet-sec"><div class="sheet-lbl">Period</div><div class="sheet-chips">${PERIODS().map(([k, l]) => `<button data-p="${k}" class="${k === p.k ? 'active' : ''}">${l}</button>`).join('')}</div></div>`}<div class="sheet-sec"><div class="sheet-lbl">Style</div><div class="sheet-chips" id="sheetFam"></div></div><button class="sheet-done" data-done>Done</button>`;
   paint($('#sheetFam'), '');
 }
@@ -2430,7 +2447,7 @@ function setScope({ period: p, fam: f }) {
   paintScope(); slideInk(a, $('#typeBar .active')); $('#typeBar .active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   stale = new Set(TABS.map(t => t.k)); draw(); save();
 }
-const RENDER = { summary: renderSummary, charts: renderCharts, queue: renderQueue, beers: renderBeers, breweries: renderBreweries, styles: renderStyles, review: () => renderReview() };
+const RENDER = { summary: renderSummary, charts: renderCharts, queue: renderQueue, beers: renderBeers, breweries: renderBreweries, styles: renderStyles, review: () => renderReview(), insights: () => renderInsights() };
 function draw() {
   if (!D || !stale.has(st.tab)) return; const el = $('#tab-' + st.tab), first = !el.dataset.made;
   if (first) { el.innerHTML = LAYOUT[st.tab](); el.dataset.made = 1; wire ||= wireLists(); wire[st.tab]?.(); if (!motionOff()) setTimeout(() => $$('.stagger', el).forEach(s => s.classList.remove('stagger')), 900); }
