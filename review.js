@@ -100,6 +100,49 @@ function rSums(y) {
   return r;
 }
 
+/* ── WHAT THE SCORES SAY ── marks have risen over the years, even for the same style from the
+ * same brewery, so beers are held against their own year before they are held against each other.
+ * A favourite is in the top fifth of its year. */
+function rFair() {
+  const by = new Map(D.years.map(y => { const s = D.beers.filter(b => b.y === y && b.score != null).map(b => b.score), a = mean(s); return [y, { s, a, sd: Math.sqrt(mean(s.map(v => (v - a) ** 2))) || 1 }]; }));
+  return D.beers.filter(b => b.score != null).map(b => { const o = by.get(b.y), q = (o.s.filter(v => v < b.score).length + o.s.filter(v => v === b.score).length / 2) / o.s.length; return { b, z: (b.score - o.a) / o.sd, rel: b.score - o.a, q, fav: q >= .8 }; });
+}
+/* The heading each of these cards opens with. */
+const rTitle = (p, title, note) => { p.text(title, RP, 214, { size: 70, w: 800, max: RC, k: p.at(.1) }); p.lines(note, RP, 266, { size: 30, max: RC, lines: 2, a: .75, k: p.at(.3) }); };
+function rSays(r, want, shots) {
+  const every = rFair(), F = r.all ? every : every.filter(x => x.b.y === +r.y), least = r.all ? 15 : 5, out = []; if (F.length < 30) return out;
+  // A list of beers, each with its photo, a line under its name and its score.
+  const list = (key, title, note, rows) => { const H = Math.min(196, 940 / rows.length), s = Math.round(H - 18);
+    out.push({ key, name: title, bg: RPAPER, alt: `${title}: ${rows.map(o => `${o.b.name}, ${o.b.score}, ${o.sub}`).join('; ')}.`, get: () => rows.map(o => want(o.b, s, s)), draw(p) {
+      rTitle(p, title, note);
+      rows.forEach((o, i) => { const y = 352 + i * H, k = .3 + i * .09, x = RP + s + 26, w = RC - s - 26 - 120; p.photo(shots.get(o.b), o.b, RP, y, s, s, p.raw(k, .6)); p.text(o.b.name, x, y + s * .46, { size: Math.min(40, s * .38), w: 700, max: w, k: p.at(k + .2) }); p.text(o.sub, x, y + s * .82, { size: Math.min(28, s * .27), a: .7, max: w, k: p.at(k + .3) }); p.text(o.b.score, RW - RP, y + s * .66, { size: Math.min(62, s * .6), w: 800, align: 'right', k: p.at(k + .2) }); });
+    } }); };
+
+  const favs = F.filter(x => x.fav).length, tags = [...groupBy(F, x => x.b.tag)].filter(([, l]) => l.length >= least).map(([k, l]) => ({ k, g: l[0].b.g, drink: l.length / F.length * 100, love: l.filter(x => x.fav).length / favs * 100 })).sort((a, b) => b.drink - a.drink).slice(0, 8);
+  if (tags.length > 3) { const top = Math.max(...tags.flatMap(t => [t.drink, t.love]));
+    out.push({ key: 'love', name: 'Drink v love', bg: RINK, alt: `Share of beers drunk against share of favourites: ${tags.map(t => `${t.k} ${Math.round(t.drink)}% and ${Math.round(t.love)}%`).join('; ')}.`, draw(p) {
+      rTitle(p, 'Drink v love', 'Grey is the share of beers drunk. Colour is the share of favourites, the top fifth of each year.');
+      tags.forEach((t, i) => { const y = 372 + i * 116, k = .4 + i * .08, W = RC - 120; p.text(t.k, RP, y, { size: 32, w: 700, max: RC, k: p.at(k) });
+        [[t.drink, '#8b8b91', 16], [t.love, RSTYLE[t.g], 52]].forEach(([v, col, dy]) => { const w = Math.max(3, W * v / top) * p.at(k + .1, .8); p.rect(RP, y + dy, w, 28, col); p.text(`${Math.round(v)}%`, RP + w + 14, y + dy + 25, { size: 28, w: 700, rise: 0, k: p.at(k + .4) }); }); });
+    } }); }
+
+  const bands = [['Alcohol-free', 0, .6], ['Under 4%', .6, 4], ['4 to 5%', 4, 5], ['5 to 6%', 5, 6], ['6 to 7%', 6, 7], ['7% and up', 7, 99]].map(([n, lo, hi]) => { const l = F.filter(x => x.b.abvp != null && x.b.abvp >= lo && x.b.abvp < hi); return { n, c: l.length, p: l.length ? l.filter(x => x.fav).length / l.length * 100 : 0 }; }).filter(o => o.c >= 10);
+  if (bands.length > 3) { const top = Math.max(1, ...bands.map(o => o.p));
+    out.push({ key: 'favstrength', name: 'Does strength matter?', bg: RAMB, alt: `How often each strength was a favourite: ${bands.map(o => `${o.n} ${Math.round(o.p)}%`).join(', ')}.`, draw(p) {
+      rTitle(p, 'Does strength matter?', 'How often a beer of each strength was a favourite');
+      bands.forEach((o, i) => { const y = 390 + i * 140, k = .4 + i * .1, w = Math.max(4, (RC - 140) * o.p / top) * p.at(k + .1, .8); p.text(o.n, RP, y, { size: 36, w: 700, k: p.at(k) }); p.text(many(o.c, 'beer'), RW - RP, y, { size: 28, a: .7, align: 'right', k: p.at(k) }); p.rect(RP, y + 20, w, 56, RINK); p.text(`${Math.round(o.p)}%`, RP + w + 18, y + 62, { size: 40, w: 800, rise: 0, k: p.at(k + .4) }); });
+    } }); }
+
+  if (r.all) list('fair', 'The fairest top ten', 'How far each stood above the rest of its own year', [...F].sort((a, b) => b.z - a.z || b.b.t - a.b.t).slice(0, 10).map(x => ({ b: x.b, sub: `${x.b.y}  ·  ${x.b.brew || x.b.tag}` })));
+
+  const kinds = [...groupBy(F, x => x.b.tag)].filter(([, l]) => l.length >= least).sort((a, b) => b[1].length - a[1].length).slice(0, 7).map(([k, l]) => { const usual = mean(l.map(x => x.rel)), x = [...l].sort((a, b) => b.rel - a.rel)[0]; return { b: x.b, sub: `${k}  ·  ${Math.round(x.rel - usual)} above usual` }; });
+  if (kinds.length > 2) list('kind', 'Best of its kind', 'The beer that most outscored the usual mark for its style', kinds);
+
+  const twice = [...groupBy(every, x => `${plain(x.b.name)}|${[...(x.b.breweryIds || [])].sort().join()}`).values()].map(l => [...l].sort((a, b) => a.b.t - b.b.t)).filter(l => l.length > 1 && l[0].b.day !== l.at(-1).b.day && (r.all || l.at(-1).b.y === +r.y)).sort((a, b) => b.at(-1).b.t - a.at(-1).b.t).slice(0, 7);
+  if (twice.length) list('again', 'Then and now', 'Logged twice. The recipe may have changed between the two.', twice.map(l => ({ b: l.at(-1).b, sub: l.map(x => `${x.b.score} in ${x.b.y}`).join(', then ') })));
+  return out;
+}
+
 /* ── THE CARDS ── each has a ground, a line of words for anybody who cannot see it, the photos
  * it needs, and how it is drawn. */
 function rCover(r) {
@@ -249,6 +292,8 @@ function rCards(r) {
       names.forEach((n, i) => { const y = 420 + i * 122, k = .4 + i * .1; p.line(RP, y - 78, RW - RP, y - 78, .16 * p.at(k)); p.text(n, RP, y, { size: 36, w: 600, max: 380, k: p.at(k) }); p.text(show(was[i], i), RW - RP - 230, y, { size: 48, a: .55, align: 'right', k: p.at(k) }); p.text(show(is[i], i), RW - RP, y, { size: 62, w: 800, align: 'right', k: p.at(k + .1) }); });
     } }); }
 
+  cards.push(...rSays(r, want, shots));
+
   if (r.per.length > 1) { const P = r.per, mx = Math.max(...P.map(o => o.n)), as = P.map(o => o.avg).filter(v => v != null), lo = Math.floor(Math.min(...as)) - 1, hi = Math.ceil(Math.max(...as)) + 1, w = (RC + 20) / P.length, me = o => r.all || o.y === +r.y, bestA = [...P].filter(o => o.avg != null).sort((a, b) => b.avg - a.avg)[0];
     add({ key: 'years', name: 'Year by year', bg: RAMB, alt: `Year by year: ${P.map(o => `${o.y}, ${nf(o.n)} beers, average ${f1(o.avg)}`).join('; ')}.`, draw(p) {
       p.text('Beers', RP, 200, { size: 44, w: 700, k: p.at(.1) }); P.forEach((o, i) => { const h = o.n / mx * 330 * p.at(.3 + i * .1, .9), x = RP + i * w; p.rect(x, 620 - h, w - 20, h, me(o) ? RINK : '#fff', me(o) ? 1 : .55); p.text(nf(o.n), x + (w - 20) / 2, 620 - h - 16, { size: 36, w: 700, align: 'center', k: p.at(.8 + i * .1) }); p.text(o.y, x + (w - 20) / 2, 668, { size: 32, w: me(o) ? 800 : 500, align: 'center' }); });
@@ -358,55 +403,6 @@ function rEvery(r) {
   return `<section class="rv-every-beer"><h3 class="rv-head">Every beer of ${r.y}</h3>${M.map(([, l]) => { const a = avgOf(l); return `<details><summary><b>${RMON[new Date(l[0].t).getMonth()]}</b><span>${many(l.length, 'beer')}${a == null ? '' : `, average ${f1(a)}`}</span></summary><div class="list">${[...l].reverse().map(beerItem).join('')}</div></details>`; }).join('')}</section>`;
 }
 
-/* ── WHAT YOUR SCORES SAY ── the Insights tab: all years together, or one of them. Scores have risen
- * over the years, even for the same style from the same brewery, so beers are held against their
- * own year before they are held against each other. */
-function rFair() {
-  const by = new Map(D.years.map(y => { const s = D.beers.filter(b => b.y === y && b.score != null).map(b => b.score), a = mean(s); return [y, { s, a, sd: Math.sqrt(mean(s.map(v => (v - a) ** 2))) || 1, min: Math.min(...s) }]; }));
-  return D.beers.filter(b => b.score != null).map(b => { const o = by.get(b.y); return { b, z: (b.score - o.a) / o.sd, rel: b.score - o.a, q: (o.s.filter(v => v < b.score).length + o.s.filter(v => v === b.score).length / 2) / o.s.length }; }).map(x => (x.fav = x.q >= .8, x));
-}
-const rHue = g => `var(${GROUPS.find(o => o.k === g).v})`;
-const rBar = (w, c, val) => `<span class="rv-bar-row"><i style="width:${Math.max(1, Math.min(100, w)) * .5}%;--c:${c}"></i><em>${val}</em></span>`;
-const rPick = (why, b) => `<div class="rv-pick"><p class="rv-why">${why}</p><div class="list">${beerItem(b)}</div></div>`;
-function rSays(y) {
-  const all = y === 'all', every = rFair(), F = all ? every : every.filter(x => x.b.y === +y), least = all ? 15 : 5; if (F.length < 10) return '<p class="rv-p">Not enough scored beers yet.</p>';
-  const block = (title, note, body) => `<div class="rv-say"><h4>${title}</h4><p class="rv-p">${note}</p>${body}</div>`;
-
-  const low = l => Math.min(...l.map(x => x.b.score)), span = all ? D.years.map(k => [String(k), every.filter(x => x.b.y === k)]) : RMON.map((n, m) => [n, F.filter(x => x.b.day !== D.importDay && new Date(x.b.t).getMonth() === m)]);
-  const drift = block(all ? 'Your marking has risen' : 'Month by month', all ? 'Average score each year, and the lowest given. This is why everything below compares a beer with its own year first.' : 'Average score each month, and the lowest given.',
-    span.filter(([, l]) => l.length).map(([n, l]) => { const a = mean(l.map(x => x.b.score)); return `<div class="rv-fig"><b>${n}</b>${rBar(a, 'var(--text)', `${f1(a)}, lowest ${low(l)}`)}</div>`; }).join(''));
-
-  const favs = F.filter(x => x.fav).length, tags = [...groupBy(F, x => x.b.tag)].filter(([, l]) => l.length >= least).map(([k, l]) => ({ k, l, g: l[0].b.g, drink: l.length / F.length * 100, love: l.filter(x => x.fav).length / favs * 100 })).sort((a, b) => b.drink - a.drink).slice(0, 10);
-  const top = Math.max(...tags.flatMap(t => [t.drink, t.love]));
-  const loved = block('What you drink, what you love', 'The top bar is each style’s share of your beers. The bottom bar is its share of your favourites, meaning the top fifth of their year.',
-    tags.map(t => `<div class="rv-fig rv-two"><b>${esc(t.k)}</b><div>${rBar(t.drink / top * 100, 'var(--border-strong)', `${Math.round(t.drink)}% drunk`)}${rBar(t.love / top * 100, rHue(t.g), `${Math.round(t.love)}% of favourites`)}</div></div>`).join(''));
-
-  const best = [...F].sort((a, b) => b.z - a.z || b.b.t - a.b.t).slice(0, 10);
-  const fair = block(all ? 'The fairest top ten' : 'The top ten', all ? 'Ranked by how far each stood above the rest of its year.' : 'The highest scores of the year.',
-    best.map((x, i) => rPick(`${i + 1}. ${all ? `${x.b.y}, ` : ''}above ${Math.round(x.q * 100)}% of that year`, x.b)).join(''));
-
-  const styles = [...groupBy(F, x => x.b.tag)].filter(([, l]) => l.length >= least).map(([k, l]) => { const usual = mean(l.map(x => x.rel)), x = [...l].sort((a, b) => b.rel - a.rel)[0]; return { k, n: l.length, x, up: x.rel - usual }; }).sort((a, b) => b.n - a.n);
-  const beat = block('Best of its kind', 'The beer that most outscored what you usually give its style.',
-    styles.map(s => rPick(`${esc(s.k)}: ${Math.round(s.up)} points above your usual${all ? `, ${s.x.b.y}` : ''}`, s.x.b)).join(''));
-
-  const twice = [...groupBy(every, x => `${plain(x.b.name)}|${[...(x.b.breweryIds || [])].sort().join()}`).values()].map(l => [...l].sort((a, b) => a.b.t - b.b.t)).filter(l => l.length > 1 && l[0].b.day !== l.at(-1).b.day && (all || l.some(x => x.b.y === +y)));
-  const again = twice.length ? block('Then and now', 'Beers logged twice. A recipe or vintage may have changed between the two.',
-    twice.sort((a, b) => b.at(-1).b.t - a.at(-1).b.t).map(l => rPick(`${l.map(x => `${x.b.score} in ${x.b.y}`).join(', then ')}`, l.at(-1).b)).join('')) : '';
-
-  const bands = [['Alcohol-free', 0, .6], ['Under 4%', .6, 4], ['4 to 5%', 4, 5], ['5 to 6%', 5, 6], ['6 to 7%', 6, 7], ['7% and up', 7, 99]].map(([n, lo, hi]) => { const l = F.filter(x => x.b.abvp != null && x.b.abvp >= lo && x.b.abvp < hi); return { n, c: l.length, p: l.length ? l.filter(x => x.fav).length / l.length * 100 : 0 }; }).filter(o => o.c >= (all ? 6 : 3));
-  const strength = block('Strength', 'How often a beer of each strength was a favourite.',
-    bands.map(o => `<div class="rv-fig"><b>${o.n}</b>${rBar(o.p * 2, 'var(--text)', `${Math.round(o.p)}% of ${o.c}`)}</div>`).join(''));
-
-  return `<section class="rv-says"><h3 class="rv-head">What your scores say${all ? '' : ` about ${y}`}</h3>${drift}${loved}${strength}${fair}${beat}${again}</section>`;
-}
-
-function drawInsights() {
-  const el = $('#tab-insights'), ys = D.years; let y = st.insights.y; if (y !== 'all' && !ys.includes(+y)) y = st.insights.y = 'all'; save();
-  el.$made = true;
-  el.innerHTML = `<div class="rv-shelf" role="group" aria-label="Pick a year">${['all', ...[...ys].reverse().map(String)].map(k => `<button class="rv-year${k === y ? ' active' : ''}" aria-pressed="${k === y}" data-iy="${k}">${k === 'all' ? 'All years' : k}</button>`).join('')}</div>${rSays(y)}`;
-}
-$('#tab-insights').addEventListener('click', e => { const b = e.target.closest('[data-iy]'); if (b) { st.insights.y = b.dataset.iy; drawInsights(); $(`[data-iy="${b.dataset.iy}"]`)?.focus({ preventScroll: true }); } });
-
 /* ── THE TAB ── */
 let rAsk = 0, rSeen = '', rIo = null;
 async function drawReview() {
@@ -419,7 +415,7 @@ async function drawReview() {
   const made = await rReview(y); if (ask !== rAsk || st.tab !== 'review') return; const { r, cards } = made, name = r.all ? 'all years' : r.y, fmt = st.review.fmt, focus = document.activeElement?.dataset?.ry;
   el.$made = made; el.innerHTML = shelf + `<div class="rv-hero"><button class="rv-poster" data-rv-open="0" aria-label="Play ${name} in review"><canvas width="1080" height="1350" data-card="0"></canvas><span class="rv-go">${ms('play_arrow')}</span></button><div><span class="lbl">${r.all ? `${r.from} to ${r.to}` : r.live ? `${r.y} so far` : `${r.y} in review`}</span><h2 class="rv-head">${esc(r.head)}</h2>
     <p class="rv-p">${nf(r.n)} beers from ${many(r.brews.length, 'brewery', 'breweries')}, told in ${cards.length} cards.${r.live ? r.left ? ` There ${r.left === 1 ? 'is 1 day' : `are ${r.left} days`} left, so the figures will move until 31 December.` : ' It is the last day of the year.' : ''}</p>
-    <div class="rv-acts"><button class="rv-main" data-rv-open="0">Play ${name}</button><button class="btn" data-rv-says>See the insights</button><button class="btn" data-share-tab>${ms('ios_share')}Share the link</button></div>
+    <div class="rv-acts"><button class="rv-main" data-rv-open="0">Play ${name}</button><button class="btn" data-share-tab>${ms('ios_share')}Share the link</button></div>
     <div class="rv-save"><span class="lbl">Pictures for Instagram</span><div class="chart-ctl" role="group" aria-label="Picture size">${[['story', 'Story 9:16'], ['post', 'Post 4:5']].map(([k, l]) => `<button data-rf="${k}" class="${k === fmt ? 'active' : ''}" aria-pressed="${k === fmt}">${l}</button>`).join('')}</div><button class="btn" data-rv-all="story">All ${cards.length} as stories</button><button class="btn" data-rv-all="post">All ${cards.length} as posts</button></div></div></div>
     <div class="rv-grid">${cards.map((c, i) => `<figure class="rv-card"><button class="rv-thumb" data-rv-open="${i}" aria-label="${esc(c.alt)}"><canvas data-card="${i}"></canvas></button><figcaption><span>${esc(c.name)}</span><div class="rv-dl">${ms('download')}<button data-rv-one="${i}" data-size="story" aria-label="Download ${esc(c.name)} as a story, 9:16">Story</button><button data-rv-one="${i}" data-size="post" aria-label="Download ${esc(c.name)} as a post, 4:5">Post</button></div></figcaption></figure>`).join('')}</div>${r.all ? '' : rEvery(r)}`;
   if (focus) $(`[data-ry="${focus}"]`, el)?.focus({ preventScroll: true }); const quiet = rSeen === r.y; rSeen = r.y; rThumbs(el, made, quiet);
@@ -431,6 +427,6 @@ function rThumbs(el, made, quiet) {
 }
 $('#tab-review').addEventListener('click', e => {
   const b = e.target.closest('button'), m = $('#tab-review').$made; if (!b) return; const d = b.dataset;
-  if (d.ry) { st.review.y = d.ry; drawReview(); } else if (d.rvSays != null) { st.insights.y = st.review.y; stale.add('insights'); goTab('insights'); } else if (!m) return; else if (d.rvOpen) rOpen(m, +d.rvOpen); else if (d.rvOne) rSave(b, m, [+d.rvOne], d.size); else if (d.rvAll != null) rSave(b, m, m.cards.map((c, i) => i), d.rvAll);
+  if (d.ry) { st.review.y = d.ry; drawReview(); } else if (!m) return; else if (d.rvOpen) rOpen(m, +d.rvOpen); else if (d.rvOne) rSave(b, m, [+d.rvOne], d.size); else if (d.rvAll != null) rSave(b, m, m.cards.map((c, i) => i), d.rvAll);
   else if (d.rf) { st.review.fmt = d.rf; save(); $$('[data-rf]', $('#tab-review')).forEach(x => { const o = x.dataset.rf === d.rf; x.classList.toggle('active', o); x.setAttribute('aria-pressed', o); }); rThumbs($('#tab-review'), m, true); }
 });
